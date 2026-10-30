@@ -20,6 +20,7 @@
 - [ ] `just lint` passes
 - [ ] Bug fix for the current release: add the `backport` label (or ask a maintainer to)
 - [ ] Documentation updated (docstrings, `docs/`, `mkdocs.yml` nav) if needed
+- [ ] Agent skill evals rerun (`tools/skill-evals/`) if `src/aegiss/skill/` or the public API changed
 
 ## AI/LLM disclosure
 
