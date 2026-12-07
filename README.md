@@ -1,5 +1,13 @@
 # AEGISS
 
+<!-- Absolute URLs: this file is also the PyPI description, where relative paths break. -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Algorithmiq/AEGISS/main/docs/assets/images/aegiss-logo-darkmode.svg">
+    <img alt="AEGISS logo" src="https://raw.githubusercontent.com/Algorithmiq/AEGISS/main/docs/assets/images/aegiss-logo-lightmode.svg" width="400">
+  </picture>
+</p>
+
 **Atomic Orbital and Entropy based Guided Inference for Space Selection**
 
 AEGISS automates active space selection for multireference quantum chemistry calculations.
