@@ -1,5 +1,9 @@
 # AEGISS
 
+<!-- Material's #only-light / #only-dark suffixes show the logo matching the colour scheme. -->
+![AEGISS logo](assets/images/aegiss-logo-lightmode.svg#only-light){ width="400" }
+![AEGISS logo](assets/images/aegiss-logo-darkmode.svg#only-dark){ width="400" }
+
 **Atomic Orbital and Entropy based Guided Inference for Space Selection**
 
 AEGISS is a semi-automated protocol for defining active spaces for multireference

@@ -27,6 +27,8 @@ theme:
   icon:
       repo: fontawesome/brands/github
   name: material
+  # The header is coloured in both schemes, so it takes the white (dark-mode) variant.
+  logo: assets/images/aegiss-logo-darkmode.svg
   palette:
     - scheme: default
       primary: blue grey
@@ -35,7 +37,8 @@ theme:
         icon: material/brightness-4
         name: To the Dark-side
     - scheme: slate
-      primary: teal
+      # The logo's navy, defined in stylesheets/extra.css.
+      primary: custom
       accent: cyan
       toggle:
         icon: material/brightness-7
@@ -99,6 +102,9 @@ extra:
     provider: mike
     default: latest
     alias: true
+
+extra_css:
+  - stylesheets/extra.css
 
 extra_javascript:
   - javascripts/mathjax.js
