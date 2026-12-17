@@ -56,7 +56,7 @@ that the bot puts on `main` after each `X.Y.0`, which publish nothing. Its jobs:
    creates a *draft* GitHub release with the distributions and the SBOM attached. With
    immutable releases, files can only be attached while the release is a draft.
 5. **`upload_pypi`** attests the build provenance of the distributions and uploads them to
-   PyPI with trusted publishing, in the `release` environment. PyPI also gets attestations of
+   PyPI with trusted publishing, in the `pypi` environment. PyPI also gets attestations of
    the files (PEP 740). To check where a wheel or sdist comes from:
    `gh attestation verify <file> --owner Algorithmiq`.
 6. **`publish_release`** publishes the GitHub release, which locks the tag and the files.
@@ -66,7 +66,7 @@ already has. A re-run uses the workflow files of the tag, so a mistake in the
 workflows themselves is fixed on `main` and ships with the next release. A published
 release never changes: replace a broken one with a patch release.
 
-The `release` environment only runs for `v*` tags, which only the release bot creates, and
+The `pypi` environment only runs for `v*` tags, which only the release bot creates, and
 has no required reviewers. Its settings are in the repository settings, under
 **Environments**: add required reviewers there to make each upload wait for an approval.
 
@@ -81,11 +81,10 @@ up):
 2. On PyPI, add a trusted publisher to the project, or a
    [pending publisher][pending-publisher] if the project doesn't exist on PyPI yet: owner
    `Algorithmiq`, repository `AEGISS`, workflow `deploy.yml`, environment
-   `release`. The name of the project on PyPI is `aegiss`, the name of
+   `pypi`. The name of the project on PyPI is `aegiss`, the name of
    `pyproject.toml`.
-3. Check that the `release` environment only allows `v*` tags (repository settings,
-   **Environments**): the setup of release-tools does it. Anyone who can run a workflow in it
-   can publish.
+3. Check that the `pypi` environment only allows `v*` tags (repository settings,
+   **Environments**). Anyone who can run a workflow in it can publish.
 
 ## The baseline
 

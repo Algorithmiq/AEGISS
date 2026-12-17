@@ -4,7 +4,7 @@
 # Runs on the v* tags that the release workflow pushes: build the distributions, check
 # their version, write the SBOMs and check the licenses of the dependencies, draft the
 # GitHub release with every file attached, attest the build provenance of the distributions
-# and upload them to PyPI with trusted publishing (in the `release` environment), then
+# and upload them to PyPI with trusted publishing (in the `pypi` environment), then
 # publish the GitHub release, which makes it immutable. Never on `release: published`,
 # and nobody starts it by hand: only the release bot creates `v*` tags.
 name: Publish AEGISS Python sdist and wheels to PyPI
@@ -156,7 +156,7 @@ jobs:
     name: Upload to PyPI
     needs: draft_release
     # The environment only accepts v* tags
-    environment: release
+    environment: pypi
 
     # pypa/gh-action-pypi-publish runs in a container, which the single-CPU runner can't
     runs-on: ubuntu-26.04

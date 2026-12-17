@@ -189,6 +189,9 @@ differences when it conflicts:
   notebooks aren't executed, so the `nbstripout` hook keeps their outputs.
 - `.github/test-groups.json` tests macOS in the full tier, since `block2` has macOS wheels.
 - The SBOM and license check has two flavours, `core` and `viz`.
+- `deploy.yml` uploads to PyPI in the environment `pypi`, which the trusted publisher on PyPI
+  names, not the template's `release`. Don't run the template's task `06-release-tools.sh`: it
+  would create `release`.
 - Python stops at 3.14 until `h5py` (a dependency of `pyscf`) has wheels for 3.15: we don't build
   it from source. Then run `copier update` with `-d max_python_version=3.16`.
 - `README.md` is our own: keep it whole.
