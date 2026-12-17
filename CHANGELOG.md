@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here.
 
+## 0.4.0 (2026-12-17)
+
+### Documentation
+
+- Add the AEGISS logo to the README and the documentation ([#167](https://github.com/Algorithmiq/AEGISS/pull/167))
+
 ## 0.3.0 (2026-11-17)
 
 - Infrastructure updates with no user-facing changes.
