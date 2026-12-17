@@ -10,7 +10,6 @@
   git,
   just,
   lychee,
-  openmpi,
   uv,
   writeShellScriptBin,
   zlib,
@@ -34,8 +33,6 @@ mkShell {
     git
     just
     lychee
-    # block2main, which the DMRG step runs as a subprocess, links against MPI
-    openmpi
     python
     uv
   ];

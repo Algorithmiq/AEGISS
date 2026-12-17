@@ -10,7 +10,3 @@
 #
 # brew.txt lists the same for macOS. See "System libraries" in
 # docs/developer-guide/dependencies.md.
-
-# block2main, which the DMRG step runs as a subprocess, links against MPI
-libopenmpi-dev
-openmpi-bin

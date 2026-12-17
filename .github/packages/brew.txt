@@ -5,6 +5,3 @@
 # A package that only the jobs of one test group need goes in brew-<group>.txt, for example
 # brew-mpi.txt with `open-mpi`. apt.txt lists the same for Ubuntu. See "System libraries" in
 # docs/developer-guide/dependencies.md.
-
-# see apt.txt
-open-mpi
