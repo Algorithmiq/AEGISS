@@ -1,0 +1,15 @@
+# Changes here will be overwritten by Copier
+_commit: v0.19.0
+_src_path: gh:Algorithmiq/muoturi
+backend: hatch
+license: Apache-2.0
+maturity_level: user-facing
+max_python_version: '3.15'
+min_python_version: '3.11'
+nightly_tests: false
+project_name: AEGISS
+project_short_description: Atomic Orbital and Entropy based Guided Inference for Space
+    Selection
+release_to: pypi
+use_codeartifact: false
+use_codecov: true

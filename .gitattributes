@@ -1,1 +1,24 @@
+# Language statistics (GitHub linguist)
+docs/** linguist-documentation
+examples/** linguist-documentation
+*.md linguist-documentation
+*.rst linguist-documentation
+*.js linguist-detectable=false
+*.css linguist-detectable=false
+*.html linguist-detectable=false
+*.g.* linguist-generated=true
+**/generated/** linguist-generated=true
+
+# Line endings
+*.txt text
+
+# Binary files
+*.dat binary
+*.bin binary
+*.png binary
+*.jpg binary
+
+# let `git archive` tarballs (e.g. GitHub source archives) carry the version for
+# setuptools-scm and hatch-vcs, and leave the .gitignore out of them
 .git_archival.txt  export-subst
+.gitignore         export-ignore

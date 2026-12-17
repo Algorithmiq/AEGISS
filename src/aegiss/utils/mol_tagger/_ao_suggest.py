@@ -411,20 +411,13 @@ def _sigma_labels(
         + _collect_p_labels(org_atoms, in_plane[1], seen)
     )
     if metals:
-        info_parts.append(
-            f"metals: {
-                ', '.join(
-                    sorted(
-                        {
-                            f'{s} {shell_dict[Z]}'
-                            for _, Z, s in metals
-                            for shell_dict in (_D_SHELL, _D_SHELL_SECONDARY)
-                            if Z in shell_dict
-                        }
-                    )
-                )
-            }"
-        )
+        shells = {
+            f"{s} {shell_dict[Z]}"
+            for _, Z, s in metals
+            for shell_dict in (_D_SHELL, _D_SHELL_SECONDARY)
+            if Z in shell_dict
+        }
+        info_parts.append(f"metals: {', '.join(sorted(shells))}")
     warning = (
         None
         if score < _PLANARITY_THRESHOLD

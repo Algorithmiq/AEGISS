@@ -1,0 +1,8 @@
+{
+  "default": {},
+  "macos": {
+    "runner": "macos-15",
+    "python-version": ["oldest", "newest"],
+    "tiers": ["full"]
+  }
+}

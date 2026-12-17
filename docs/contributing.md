@@ -16,16 +16,16 @@ recipes.
 ```bash
 git clone https://github.com/Algorithmiq/AEGISS.git
 cd AEGISS
-just build --all-groups --all-extras   # every dependency group and the viz extra
-uv run prek install                    # git hooks: ruff, ty and the repository checks
+just build --all-extras   # every dependency group and the viz extra
+uv run prek install       # git hooks: ruff, ty, secrets, commit messages and the repository checks
 ```
 
-In VS Code or GitHub Codespaces, the devcontainer in `.devcontainer/` (Ubuntu with uv,
-just and OpenMPI) runs the two commands above when it starts. The MolTagger GUI needs a
+In VS Code or GitHub Codespaces, the devcontainer in `.devcontainer/` (Ubuntu with uv
+and just) runs the two commands above when it starts. The MolTagger GUI needs a
 display, so it does not run inside the container.
 
 On Nix, `nix develop` (or [direnv](https://direnv.net) with the tracked `.envrc`) gives a
-shell with uv, just, lychee and OpenMPI; run the same commands inside it.
+shell with uv, just and lychee; run the same commands inside it.
 
 ## Day to day
 
@@ -39,8 +39,6 @@ shell with uv, just, lychee and OpenMPI; run the same commands inside it.
 | `just docs` / `just serve-docs` | build the site strictly / preview it with live reload |
 | `just doctest` | run the Python blocks of `README.md` and `docs/` |
 | `just example` | run the scripts in `examples/` |
-| `just sbom` | write CycloneDX SBOMs of the runtime dependencies to `sbom/` |
-| `just sbom-check` | check them against the license policy in `.grant.yaml` (needs [grant](https://oss.anchore.com/docs/installation/grant/)) |
 
 The CI workflows call the same recipes, so a red CI job can be reproduced locally by
 running the recipe it ran.
@@ -76,9 +74,10 @@ running the recipe it ran.
   the PRs ahead of it, so there is no need to update the branch from `main` by hand.
 - Fill in the PR template. Changes to the API or to user-facing behaviour come with
   tests and with the matching documentation update.
-- A new or changed runtime dependency must pass the license policy in `.grant.yaml`,
-  which the SBOM workflow checks on every PR that touches the dependencies. Record an
-  accepted exception in `ignore-packages` together with the reason it passes.
+- A new or changed runtime dependency must pass the license policy, which the Licenses
+  workflow checks on every PR that touches the dependencies. Record an accepted exception
+  in `.github/license-exceptions.yml` together with the reason it passes: see
+  [SBOM and license check](developer-guide/sbom-and-licenses.md).
 - AEGISS is released under the Apache License 2.0. Every Python file starts with the
   licence header in `.github/license-header.txt`; the `insert-license` git hook adds it
   to new files.
@@ -97,6 +96,14 @@ Public functionality is not removed or changed without warning:
 
 Names starting with `_` and anything documented as experimental can change without a
 deprecation.
+
+## Company template
+
+The repository follows [muoturi](https://github.com/Algorithmiq/muoturi), Algorithmiq's project
+template. `.copier-answers.yml` records its version and our answers; never edit it by hand.
+To move to a newer version, run `uvx copier update --trust --skip-tasks` on a clean branch,
+resolve the conflicts in favour of the differences described in `AGENTS.md`, and read the
+migration notes in its changelog.
 
 ## Releases
 
@@ -126,7 +133,7 @@ bookkeeping:
    trusted publishing with build-provenance attestations, and publishes the GitHub
    release, which makes it immutable. The bot then copies `CHANGELOG.md` back to `main`.
    If the release's docs version is missing from the site, run
-   `gh workflow run docs.yml --ref vX.Y.Z`.
+   `gh workflow run docpages.yml --ref vX.Y.Z`.
 4. **Patch.** After `X.Y.0`, the first backport opens the release PR for `X.Y.1`; merge
    it when the fixes should ship. Patch releases have no pre-releases. The bot suggests
    the `backport` label on merged fixes that lack it.
@@ -141,7 +148,7 @@ minor version (`0.3.0.devN` while `release/0.2` is open), those on `release/X.Y`
 patch or pre-release.
 
 The documentation site has one version per minor release, the newest of them under
-`latest`, and `dev` for `main`. `docs.yml` updates `dev` on every push to `main` and the
+`latest`, and `dev` for `main`. `docpages.yml` updates `dev` on every push to `main` and the
 release's version when it is tagged.
 
 A published release never changes: a broken one is yanked on PyPI and replaced by a new
@@ -150,9 +157,8 @@ patch release. Check a release and its files with `gh release verify vX.Y.Z` and
 
 ## Dependency updates
 
-Dependabot opens weekly grouped updates for the Python dependencies and the GitHub
-Actions; ruff and ty are bumped monthly by `update-tools.yml`, together with their
-prek hooks. Their pull requests link the release notes and list what changed; when a hook
+Dependabot opens grouped updates for the Python dependencies twice a month and for the GitHub
+Actions, the devcontainer and the Nix flake monthly; ruff, ty and the other prek hooks are bumped monthly by `update-tools.yml`. Their pull requests link the release notes and list what changed; when a hook
 fails with the new release, the pull request is a draft whose description lists the
 failing hooks with their output and links to the log of the run. `block2` is never bumped
 automatically, since DMRG results depend on its version.

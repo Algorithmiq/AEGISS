@@ -1,0 +1,29 @@
+# The reviewed exceptions of the license check (deploy.yml and licenses.yml): packages that
+# pass whatever their license. Every entry needs the reason it passes, and a reviewer
+# approves it in the pull request. Remove an entry when its reason no longer holds.
+#
+# One line per package, `name: reason`, the name as the check prints it. Keep the reason
+# on that line, without a colon followed by a space: the action reads the file line by
+# line, and the file is plain YAML. See docs/developer-guide/sbom-and-licenses.md
+# aegiss itself needs no entry: it declares Apache-2.0, which the policy allows
+
+# AEGISS runs block2main as a separate program and exchanges only files with it (FCIDUMP and
+# input in, density matrices out): it never imports or links block2, so the GPL does not reach
+# AEGISS (https://www.gnu.org/licenses/gpl-faq.html#MereAggregation). See the note at the top of
+# src/aegiss/wavefunction/dmrg_subprocess.py. Anything that ships block2 itself (a container
+# image, a frozen bundle) must meet the GPL for block2.
+block2: GPL-3.0-only, run as a separate program and never imported
+
+# Intel's binaries, which the Linux x86_64 wheels of block2 depend on. AEGISS doesn't ship them:
+# the user's installer downloads them from PyPI, where Intel publishes them. Ask Legal before
+# shipping them (a container image, a frozen bundle) or offering AEGISS as a hosted service: the
+# Intel EULA for Developer Tools forbids SaaS use, and allows redistribution only as part of a
+# product. block2 runs without the two packages under that EULA.
+intel-cmplr-lib-ur: Intel EULA for Developer Tools, dependency of intel-openmp, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+intel-openmp: Intel EULA for Developer Tools, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+mkl: Intel Simplified Software License, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+mkl-include: Intel Simplified Software License, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+tbb: Intel Simplified Software License, dependency of mkl, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+tcmlib: Intel Simplified Software License, dependency of tbb, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+# its metadata has the classifier "Other/Proprietary License", which the check reads
+umf: Apache-2.0 with LLVM exceptions, dependency of Intel's runtime libraries

@@ -1,0 +1,320 @@
+name: Quality Assurance
+
+# Analyses, not correctness checks: not a required check, and never run in the merge queue.
+on:
+  # gives the analysis its baseline
+  push:
+    branches:
+      - main
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+      # a change of the base, when the pull request below in a stack merges. An edit of the
+      # title or of the description runs nothing
+      - edited
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # an edit that doesn't change the base cancels no run
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+env:
+  COLUMNS: 120
+  FORCE_COLOR: 3
+
+jobs:
+  # The analyses run on main and on the pull requests based on main or on a release branch, once
+  # they are ready for review: a pull request stacked on another one runs them once it is based
+  # on main. Every job checks out the commit of `event`
+  # which commit the run tests, and whether the slow jobs run: .github/scripts/pull-request-event.sh
+  event:
+    name: Read the event
+    if: ${{ !(github.event.action == 'edited' && !github.event.changes.base) }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # the merge commit of a pull request whose base changed
+      pull-requests: read
+    outputs:
+      ref: ${{ steps.event.outputs.ref }}
+      slow: ${{ steps.event.outputs.slow }}
+    steps:
+      - name: Check out the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: .github/scripts/pull-request-event.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Read the event
+        id: event
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OLD_BASE_SHA: ${{ github.event.changes.base.sha.from }}
+          NEW_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          # no slow job, no merge commit to wait for (nor a conflict to fail on: test.yml reports it)
+          SLOW_JOBS_ONLY: "true"
+        run: bash .github/scripts/pull-request-event.sh
+
+  # One job `coverage` per test group of .github/test-groups.json that measures its coverage
+  # (`coverage`: the group default only, by default), then one report of all of them. The plan
+  # is {} when no group measures its coverage
+  coverage-plan:
+    name: Plan the coverage
+    needs: event
+    if: ${{ needs.event.outputs.slow == 'true' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      # the test groups and the script that reads them, only
+      - name: Check out the test groups
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/test-groups.json
+            .github/scripts/test-groups.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # with Python 3.14, on which a measured group must run
+      - name: Plan the coverage
+        id: plan
+        env:
+          COVERAGE_PYTHON: "3.14"
+          OLDEST_PYTHON: "3.11"
+          NEWEST_PYTHON: "3.14"
+        run: |
+          set -euo pipefail
+          matrix=$(bash .github/scripts/test-groups.sh coverage)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Matrix: $matrix" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  coverage:
+    name: Coverage (${{ matrix.test-group }})
+    needs: [event, coverage-plan]
+    if: ${{ needs.coverage-plan.outputs.matrix != '{}' }}
+
+    strategy:
+      # every group measures its coverage, also when the tests of another fail
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.coverage-plan.outputs.matrix) }}
+
+    # whatever the runner of the group in test.yml
+    runs-on: ubuntu-26.04
+    timeout-minutes: ${{ matrix.timeout-minutes }}
+
+    env:
+      # the test group of the job, which the system libraries action reads
+      TEST_GROUP: ${{ matrix.test-group }}
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # the merge commit of a pull request whose base changed, the commit of the event otherwise
+          ref: ${{ needs.event.outputs.ref }}
+          # setuptools-scm needs the history
+          fetch-depth: 0
+          persist-credentials: false
+
+      # From 3.14, coverage.py traces through `sys.monitoring`, much faster than the C tracer of
+      # older versions.
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          python-version: "3.14"
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      - name: Install the system libraries
+        uses: ./.github/actions/system-deps
+
+      # the arguments of the test group, which `coverage-plan` quoted for the shell
+      - name: Install the dependencies
+        env:
+          BUILD_ARGS: ${{ matrix.build-args }}
+        run: |
+          eval "build_args=($BUILD_ARGS)"
+          just build --locked --no-progress --no-default-groups "${build_args[@]}"
+
+      # pytest takes the arguments of the test group from PYTEST_ADDOPTS
+      - name: Run tests and measure coverage
+        env:
+          PYTEST_ADDOPTS: ${{ matrix.pytest-addopts }}
+        run: |
+          just coverage
+
+      # the data of the group, which the job `coverage-report` combines with the others; also
+      # after failed tests: the analysis still gets a report
+      - name: Upload the coverage data
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-data-${{ matrix.test-group }}
+          path: .coverage
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage-report:
+    name: Coverage report
+    needs: [event, coverage-plan, coverage]
+    # also after failed tests
+    if: ${{ !cancelled() && needs.coverage.result != 'skipped' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+
+    permissions:
+      # OIDC: the Codecov upload
+      id-token: write
+      contents: read
+
+    steps:
+      # the reports read the sources
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # the merge commit of a pull request whose base changed, the commit of the event otherwise
+          ref: ${{ needs.event.outputs.ref }}
+          persist-credentials: false
+
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          python-version: "3.14"
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      # coverage.py, without the project
+      - name: Install the coverage tools
+        run: |
+          uv sync --locked --no-progress --only-group test
+
+      # one directory per test group
+      - name: Download the coverage data
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: coverage-data-*
+
+      # download-artifact extracts a single artifact (one test group) into the workspace itself, not into a directory named after it: move its
+      # files where the other artifacts would be
+      - name: Put a single artifact in its directory
+        env:
+          MATRIX: ${{ needs.coverage-plan.outputs.matrix }}
+        run: |
+          set -euo pipefail
+          loose=()
+          for data in .coverage; do
+            if [ -f "$data" ]; then loose+=("$data"); fi
+          done
+          if [ -n "${loose[*]:-}" ]; then
+            if [ -f .coverage ]; then
+              # the test group whose directory is missing, if there is one only
+              missing=$(jq -r '.include[] | "coverage-data-" + .["test-group"]' <<< "$MATRIX" | while read -r group; do
+                if [ ! -d "$group" ]; then echo "$group"; fi
+              done)
+              if [ "$(grep -c . <<< "$missing")" = 1 ]; then dir=$missing; else dir=coverage-data-unknown; fi
+            fi
+            mkdir -p "$dir"
+            mv "${loose[@]}" "$dir/"
+            echo "One artifact only: its files are in $dir"
+          fi
+
+      # A job that failed before its upload is missing from the report. Below a `fail_under` of
+      # pyproject.toml, the step fails after writing every report, and the steps below run anyway
+      - name: Combine the coverage of the test groups
+        env:
+          MATRIX: ${{ needs.coverage-plan.outputs.matrix }}
+        run: |
+          for dir in $(jq -r '.include[] | "coverage-data-" + .["test-group"]' <<< "$MATRIX"); do
+            if [ ! -d "$dir" ]; then
+              echo "::warning title=Coverage::$dir: no coverage data, the report leaves it out"
+            fi
+          done
+          just coverage-combine coverage-data-*
+
+      - name: Write the coverage report
+        if: ${{ !cancelled() }}
+        run: |
+          uv run --no-sync coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+      # OIDC instead of a token secret: the Codecov app of the organization must have the
+      # repository. One upload per language, each with its flag, so Codecov shows them apart
+      - name: Upload the Python coverage to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage.xml
+          flags: python
+          disable_search: true
+          fail_ci_if_error: true
+
+  sonarqube:
+    name: SonarQube analysis
+    # The coverage goes to Codecov, not to SonarQube: the scan doesn't wait for it
+    needs: event
+    if: ${{ needs.event.outputs.slow == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+
+      # the authentication exchanges the OIDC token for a short-lived SonarQube Cloud token
+      id-token: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # the merge commit of a pull request whose base changed, the commit of the event otherwise
+          ref: ${{ needs.event.outputs.ref }}
+          # the scan blames new code from the history
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Fails without a token (fork PR, repository not bound to SonarQube Cloud): the scan is
+      # skipped with a warning, and the job passes.
+      - name: SonarQube authentication
+        id: sonar-auth
+        continue-on-error: true
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad  # v1.2
+
+      - name: Skip the scan without a SonarQube token
+        if: ${{ steps.sonar-auth.outcome != 'success' }}
+        run: |
+          echo "::warning title=SonarQube::No SonarQube Cloud token: the scan is skipped. See docs/developer-guide/sonarcloud.md#when-the-analysis-fails"
+
+      - name: SonarQube Scan
+        if: ${{ steps.sonar-auth.outcome == 'success' }}
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16  # v8.5.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any

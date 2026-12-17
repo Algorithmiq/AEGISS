@@ -30,13 +30,13 @@ workflows.
 
 ## Installation
 
-AEGISS requires Python ≥ 3.12 and uses [uv](https://github.com/astral-sh/uv) for
+AEGISS supports Python 3.11 to 3.14 and uses [uv](https://github.com/astral-sh/uv) for
 dependency management.
 
 ```bash
 git clone https://github.com/Algorithmiq/AEGISS.git
 cd AEGISS
-uv sync --extra viz          # add --all-groups for the test, docs and notebook tools
+uv sync --no-default-groups --extra viz   # drop --no-default-groups for the test, docs and notebook tools
 source .venv/bin/activate
 ```
 
@@ -101,7 +101,7 @@ The documentation sources live in [`docs/`](docs/index.md) and are built with Mk
 ## Development
 
 ```bash
-just build --all-groups --all-extras   # or: uv sync --all-groups --all-extras
+just build --all-extras                # or: uv sync --all-extras
 uv run prek install
 just test -m "not slow"
 uv run mkdocs serve                    # docs preview at http://127.0.0.1:8000

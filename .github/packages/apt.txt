@@ -1,0 +1,12 @@
+# The system packages that building or testing the project needs beyond the runner image, on
+# Ubuntu (apt-get): one per line, `#` starts a comment. Every job of the workflows that builds
+# the project installs them (.github/actions/system-deps), and so does the DevContainer.
+#
+# A package that only the jobs of one test group need goes in apt-<group>.txt instead, for
+# example apt-mpi.txt for the group `mpi` of .github/test-groups.json:
+#
+#   libopenmpi-dev
+#   openmpi-bin
+#
+# brew.txt lists the same for macOS. See "System libraries" in
+# docs/developer-guide/dependencies.md.

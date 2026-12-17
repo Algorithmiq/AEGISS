@@ -16,5 +16,7 @@ just example               # the scripts in examples/
 - Warnings are errors (`filterwarnings = ["error"]` in `pyproject.toml`). Fix the
   cause; when a warning comes from a dependency, add a targeted `ignore` entry with a
   comment saying why.
-- CI runs the suite on Linux x86_64, Linux aarch64 and macOS arm64 with Python 3.12 and
-  3.14, the platforms `block2` publishes wheels for.
+- CI runs the suite on the platforms `block2` publishes wheels for. Pull requests run the
+  oldest and the newest Python on Linux x86_64; the merge queue runs every Python on Linux
+  x86_64 and aarch64, and the oldest and the newest on macOS arm64. The groups are in
+  `.github/test-groups.json`: see [Writing Tests](developer-guide/testing.md#test-tiers).

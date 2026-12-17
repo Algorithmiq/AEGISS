@@ -1,0 +1,81 @@
+name: Build
+
+# Test build of the distributions when the build or publish workflows change. The
+# upload only runs in deploy.yml, for releases.
+on:
+  workflow_dispatch:
+  pull_request:
+    # PRs trigger for the "opened", "reopened", "synchronize" events (default) and
+    # "ready_for_review"
+    paths:
+      - .github/workflows/build.yml
+      - .github/workflows/build-dist.yml
+      - .github/workflows/deploy.yml
+    types:
+      - opened
+      - reopened
+      - synchronize # when new commits are pushed to the PR
+      - ready_for_review # when the PR is un-drafted
+      # a change of the base, when the pull request below in a stack merges. An edit of the
+      # title or of the description runs nothing
+      - edited
+
+# nothing by default: each job asks for the permissions it needs
+permissions: {}
+
+concurrency:
+  # an edit that doesn't change the base cancels no run
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  # The build runs on the pull requests based on main or on a release branch, once they are ready
+  # for review: a pull request stacked on another one builds once it is based on main
+  # which commit the run tests, and whether the slow jobs run: .github/scripts/pull-request-event.sh
+  event:
+    name: Read the event
+    if: ${{ !(github.event.action == 'edited' && !github.event.changes.base) }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # the merge commit of a pull request whose base changed
+      pull-requests: read
+    outputs:
+      ref: ${{ steps.event.outputs.ref }}
+      slow: ${{ steps.event.outputs.slow }}
+    steps:
+      - name: Check out the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: .github/scripts/pull-request-event.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Read the event
+        id: event
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OLD_BASE_SHA: ${{ github.event.changes.base.sha.from }}
+          NEW_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          # no slow job, no merge commit to wait for (nor a conflict to fail on: test.yml reports it)
+          SLOW_JOBS_ONLY: "true"
+        run: bash .github/scripts/pull-request-event.sh
+
+  build:
+    name: Build distributions
+    needs: event
+    if: ${{ needs.event.outputs.slow == 'true' }}
+    uses: ./.github/workflows/build-dist.yml
+    with:
+      # the merge commit of a pull request whose base changed, the commit of the event otherwise
+      ref: ${{ needs.event.outputs.ref }}
+    permissions:
+      contents: read

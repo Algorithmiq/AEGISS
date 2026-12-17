@@ -1,41 +1,49 @@
+[build-system]
+# 1.27: the license as an SPDX expression, with license-files (PEP 639)
+requires = ["hatchling>=1.27", "hatch-vcs>=0.5"]
+build-backend = "hatchling.build"
+
+
 [project]
 name = "aegiss"
-dynamic = ["version"]
 authors = [
-    { name = "Algorithmiq Development Team", email = "info@algorithmiq.fi" },
+  {name = "Algorithmiq Development Team", email = "info@algorithmiq.fi"},
 ]
 description = "AEGISS: Atomic Orbital and Entropy based Guided Inference for Space Selection"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-# block2 publishes wheels up to CPython 3.14
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.11,<3.15"
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Science/Research",
-    "Intended Audience :: Developers",
-    "Operating System :: MacOS",
-    "Operating System :: POSIX :: Linux",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Topic :: Scientific/Engineering :: Chemistry",
-    "Topic :: Scientific/Engineering :: Physics",
-    "Topic :: Scientific/Engineering",
-    "Topic :: Software Development :: Libraries :: Python Modules",
-    "Typing :: Typed",
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Chemistry",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
 ]
+dynamic = ["version"]
 dependencies = [
-    "block2==0.5.4",
-    "cyclopts>=5",
-    "matplotlib>=3.9",
-    "pyscf>=2.12.1",
-    "seaborn>=0.13",
-    "structlog>=25.5.0",
+  # when you bump it, compare [[tool.uv.dependency-metadata]] below with the new wheels
+  "block2==0.5.4",
+  "cyclopts>=5",
+  "matplotlib>=3.9",
+  "pyscf>=2.12.1",
+  "seaborn>=0.13",
+  "structlog>=25.5.0",
 ]
+
 
 [project.urls]
 Homepage = "https://algorithmiq.github.io/AEGISS/"
@@ -45,45 +53,67 @@ Repository = "https://github.com/Algorithmiq/AEGISS"
 Discussions = "https://github.com/Algorithmiq/AEGISS/discussions"
 Changelog = "https://github.com/Algorithmiq/AEGISS/blob/main/CHANGELOG.md"
 
+
 [project.scripts]
 aegiss = "aegiss.cli:main"
 
+
 [project.optional-dependencies]
 viz = [
-    "ase",
-    "pyvista",
-    "pyvistaqt",
-    "qtpy",
-    "pyside6-essentials>=6.5",  # QtCore/QtGui/QtWidgets only; LGPL-3.0
+  "ase",
+  "pyvista",
+  "pyvistaqt",
+  "qtpy",
+  "pyside6-essentials>=6.5",  # QtCore/QtGui/QtWidgets only; LGPL-3.0
 ]
+
 
 [dependency-groups]
-docs = [
-    "mike>=2.1",
-    "mkdocs-material>=9",
-    "mkdocs-jupyter>=0.25",
-    "mkdocstrings[python]>=1.0.8",
+test = [
+  "ase>=3",
+  "coverage>=7.10",
+  "pytest>=9",
+  "pytest-markdown-docs>=0.9",
 ]
 dev = [
-    "prek>=0.5",
-    "ruff==0.17.6",
-    "ty==0.0.97",
-    { include-group = "test" },
-]
-test = [
-    "ase>=3",
-    "pytest>=8.2.2,<10.0",
-    "pytest-cov>=4.0",
-    "pytest-markdown-docs>=0.9",
+  "prek>=0.5",
+  "ruff==0.17.6",
+  "ty==1.0.0",
+  { include-group = "test" },
 ]
 interactive = [
-    "jupyter",
-    "matplotlib",
+  "jupyter",
+  "matplotlib",
+]
+docs = [
+  "mike>=2.1",
+  "mkdocs-jupyter>=0.25",
+  "mkdocs-material>=9",
+  "mkdocs>=1.6,<2",  # MkDocs 2 is expected to break current plugins and themes
+  "mkdocstrings[python]>=1.0.8",
 ]
 
-[build-system]
-requires = ["hatchling>=1.27", "hatch-vcs>=0.5"]
-build-backend = "hatchling.build"
+
+[tool.uv]
+default-groups = ["dev", "test", "interactive", "docs"]
+python-preference = "only-managed"
+# rebuild the editable install when a tag moves the hatch-vcs version
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+
+# Only the Linux x86_64 wheels of block2 declare MKL, which they link to. uv reads the
+# dependencies from a single wheel of the release, a macOS one, and would leave MKL out of
+# uv.lock: block2main then fails to start. pip reads the wheel that it installs, so users of the
+# published package aren't affected. This only changes how uv resolves this project.
+[[tool.uv.dependency-metadata]]
+name = "block2"
+requires-dist = [
+  "numpy",
+  "psutil",
+  "scipy",
+  "intel-openmp; sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "mkl<=2024.2.2; sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "mkl-include; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 
 [tool.hatch.version]
 source = "vcs"
@@ -99,135 +129,223 @@ packages = ["src/aegiss"]
 
 [tool.hatch.build.targets.sdist]
 exclude = [
-    ".claude", ".devcontainer", ".envrc", ".github", ".lychee.toml", ".vscode", "AGENTS.md",
-    "CLAUDE.md", "codecov.yml", "cspell.json", "flake.lock", "flake.nix", "justfile", "local",
-    "nix", "prek.toml", "scripts", "sonar-project.properties", "tools",
+  ".claude", ".copier-answers.yml", ".devcontainer", ".envrc", ".github", ".gitleaks.toml",
+  ".lychee.toml", ".vscode", "AGENTS.md", "CLAUDE.md", "codecov.yml", "cspell.json",
+  "flake.lock", "flake.nix", "justfile", "local", "nix", "prek.toml", "sandbox", "scripts",
+  "sonar-project.properties",
 ]
 
-[tool.uv]
-python-preference = "only-managed"
-# rebuild the editable install when a tag moves the hatch-vcs version
-cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
-
-[tool.pytest.ini_options]
-minversion = "8.0"
-log_cli = true
+[tool.pytest]
+minversion = "9.0"
+# live logs are enabled in CI with `-o log_cli=true`
+log_cli = false
 log_cli_level = "INFO"
-log_cli_format = "%(asctime)s %(levelname)s %(message)s"
-log_date_format = "%Y-%m-%d %H:%M:%S"
+log_cli_format = "%(asctime)s [%(levelname)s] %(message)s (%(filename)s:%(lineno)s)"
+log_date_format = "%Y%m%d %H:%M:%S"
 addopts = [
-    "--import-mode=importlib",
-    "-ra",
-    "--showlocals",
-    "--strict-markers",
-    "--strict-config",
-    "--durations=30",
+  "--import-mode=importlib",
+  "-ra",
+  "--showlocals",
+  "--strict-markers",
+  "--strict-config",
+  # jupyter installs the plugin of anyio: no test needs it, and it warns on recent pytest versions
+  "-p", "no:anyio",
 ]
+markers = ["slow: marks tests as slow (deselect with '-m \"not slow\"')"]
+testpaths = [
+  "tests",
+]
+required_plugins = ["pytest-markdown-docs"]
 xfail_strict = true
-testpaths = ["tests"]
-pythonpath = ["src"]
-markers = [
-    "slow: mark test as slow (>=1 minute runtime)",
-]
-required_plugins = ["pytest-cov", "pytest-markdown-docs"]
 filterwarnings = [
-    "error",
-    # pyscf suggests an optional package whenever a basis is looked up by an unknown name
-    "ignore:Basis may be available in basis-set-exchange:UserWarning:pyscf",
-    # pyscf leaves its temporary chkfiles to the garbage collector; Python 3.14 reports it
-    "ignore:Implicitly cleaning up <_TemporaryFileWrapper:ResourceWarning",
+  "error",
+  # pyscf suggests an optional package whenever a basis is looked up by an unknown name
+  "ignore:Basis may be available in basis-set-exchange:UserWarning:pyscf",
+  # pyscf leaves its temporary chkfiles to the garbage collector; Python 3.14 reports it
+  "ignore:Implicitly cleaning up <_TemporaryFileWrapper:ResourceWarning",
+  # and older Pythons report the same files as unclosed
+  "ignore:unclosed file <_io\\.BufferedRandom name=:ResourceWarning",
 ]
 
 
-[tool.coverage]
-run.source = ["aegiss"]
+[tool.coverage.run]
+source = ["src/aegiss"]
+branch = true
+# coverage.xml names the files from the root of the project, where SonarQube and Codecov read them
 relative_files = true
-report.exclude_also = [
-    "def __repr__",
-    "raise NotImplementedError",
-    "if 0:",
-    "if __name__ == .__main__.:",
-    "class .*\\bProtocol\\):",
-    "@(abc\\.)?abstractmethod",
-    "if (typing\\.)?TYPE_CHECKING:",
-    '^\s*\.\.\.',
-    "@overload",
+# the subprocesses of the tests count too (MPI ranks, `multiprocessing`). Each process writes
+# its own data file, which `coverage combine` merges: `just coverage` does it
+patch = ["subprocess"]
+parallel = true
+omit = [
+  "src/aegiss/_version.py"
+]
+
+[tool.coverage.report]
+# coverage.py matches these with `re.search` anywhere in a line, and excludes the
+# whole block when the matching line opens one: keep them anchored and specific
+exclude_also = [
+  '^\s*\.\.\.\s*$',
+  'if (typing\.)?TYPE_CHECKING:',
+  '@(abc\.)?abstractmethod',
+  '@(typing\.)?overload',
+  'class .*\bProtocol\):',
+  'raise NotImplementedError',
+  'return NotImplemented',
+  'if __name__ == .__main__.:',
+  # coverage.py can't trace functions compiled by Numba
+  '@(numba\.)?n?jit\b',
 ]
 
 
 [tool.ruff]
-target-version = "py312"
+# for the default settings, see: https://docs.astral.sh/ruff/configuration/#configuring-ruff
+
+# CHANGELOG.md is written by the release bot: ruff would also format the Python code blocks of
+# its migration notes, and a bot pull request must not fail the lint check because of them
+# `docs/tutorials` holds the tutorial notebooks, `scripts/` local, unversioned developer
+# scratch: neither is linted. The Python files of `docs/scripts/` are.
+exclude = ["docs/tutorials", "scripts", "CHANGELOG.md", "src/aegiss/_version.py"]
+
+target-version = "py311"
+
+# the formatter wraps code at 88 characters. The E501 limit below is higher: it only
+# flags lines the formatter can't split (long strings, URLs, comments)
 line-length = 88
-# `docs/tutorials` holds the tutorial notebooks; `scripts/` holds local, unversioned
-# developer scratch scripts. Both are unlinted — but `docs/scripts/` is checked.
-exclude = ["docs/tutorials", "scripts"]
+
+[tool.ruff.format]
+# keep the hand-aligned code blocks of the docs as written
+exclude = ["*.md"]
+
+# enable auto-formatting of code examples in docstrings
+docstring-code-format = true
+
+# set the line length limit used when formatting code snippets in
+# docstrings
+docstring-code-line-length = "dynamic"
 
 [tool.ruff.lint]
-select = ["ALL"]
+extend-select = [
+  "A",       # flake8-builtins
+  "ANN",     # flake8-annotations
+  "ARG",     # flake8-unused-arguments
+  "BLE",     # flake8-blind-except
+  "C4",      # flake8-comprehensions
+  "C90",     # mccabe
+  "D",       # pydocstyle
+  "E", "W",  # pycodestyle
+  "ERA",     # eradicate
+  "EXE",     # flake8-executable
+  "FBT",     # flake8-boolean-trap
+  "FLY",     # flynt
+  "FURB",    # refurb
+  "G",       # flake8-logging-format
+  "I",       # isort
+  "ICN",     # flake8-import-conventions
+  "INP",     # flake8-no-pep420
+  "ISC003",  # flake8-implicit-str-concat: explicit-string-concatenation (other rules conflict with the formatter)
+  "N",       # pep8-naming
+  "NPY",     # NumPy-specific rules
+  "PERF",    # perflint
+  "PIE",     # flake8-pie
+  "PLC",     # pylint convention
+  "PLE",     # pylint error
+  "PLR",     # pylint refactor
+  "PLW",     # pylint warning
+  "PT",      # flake8-pytest-style
+  "PTH",     # flake8-use-pathlib
+  "PYI",     # flake8-pyi
+  "RET",     # flake8-return
+  "RSE",     # flake8-raise
+  "RUF",     # Ruff-specific rules
+  "S",       # flake8-bandit
+  "SIM",     # flake8-simplify
+  "SLOT",    # flake8-slot
+  "T20",     # flake8-print
+  "TC",      # flake8-type-checking
+  "TID",     # flake8-tidy-imports
+  "UP",      # pyupgrade
+  "YTT",     # flake8-2020
+  "TRY",     # tryceratops
+]
+
 ignore = [
-    "D206",    # indent-with-spaces: enforced by the formatter
-    "E111",    # indentation-with-invalid-multiple: enforced by the formatter
-    "E114",    # indentation-with-invalid-multiple-comment: enforced by the formatter
-    "E117",    # over-indented: enforced by the formatter
-    "ISC001",  # flake8-implicit-str-concat: conflicts with formatter
-    "N803",    # pep8-naming: argument name should be lowercase
-    "N806",    # pep8-naming: variable in function should be lowercase
-    "PLR0913", # pylint refactor: too many arguments to function call
-    "PLR0915", # pylint refactor: too many statements
-    "PLR2004", # pylint refactor: magic value used in comparison
-    "W191",    # tab-indentation: enforced by the formatter
-    "ANN401",  # Any type: needed for pyscf/block2 untyped objects
-    "COM812",  # missing-trailing-comma: conflicts with the formatter
-    "EM101",   # raw-string-in-exception: plain exception messages are fine
-    "EM102",   # f-string-in-exception: plain exception messages are fine
-    "PLR0917", # too-many-positional-arguments: positional parameters are public API
-    "TRY003",  # raise-vanilla-args: long messages outside the exception class
+  "ANN401",   # any-type: needed for the untyped objects of pyscf and block2
+  "D206",     # indent-with-spaces: enforced by the formatter
+  "E111",     # indentation-with-invalid-multiple: enforced by the formatter
+  "E114",     # indentation-with-invalid-multiple-ment: enforced by the formatter
+  "E117",     # over-indented: enforced by the formatter
+  "N803",     # pep8-naming: "argument name should be lowercase"
+  "N806",     # pep8-naming: "variable in function should be lowercase"
+  "PLR0913",  # pylint refactor: "too many arguments to function call"
+  "PLR0917",  # pylint refactor: too many positional arguments; they are public API
+  "PLR0915",  # pylint refactor: "too many statements"
+  "PLR2004",  # pylint refactor: "magic value used in comparison"
+  "TRY003",   # tryceratops: "Avoid specifying long messages outside the exception class"
+  "W191",     # tab-indentation: enforced by the formatter
 ]
+
+# do not attempt autofix with `--fix` for the following rules
 unfixable = [
-    "ERA",  # removes commented-out code
-    "F401", # removes unused imports
-    "F841", # removes unused variables
-    "T20",  # removes print statements
+  "ERA",   # removes commented-out code
+  "F401",  # removes unused imports
+  "F841",  # removes unused variables
+  "T20",   # removes print statements
 ]
-isort.required-imports = ["from __future__ import annotations"]
+
+# allow unused variadic arguments, like *args and **kwargs.
 flake8-unused-arguments.ignore-variadic-names = true
 flake8-annotations.allow-star-arg-any = true
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101", "D", "C901", "INP001", "E721", "T20", "SLF001"]
-"src/aegiss/cli.py" = ["T20"]  # a CLI is expected to print to stdout
-"mol_tagger.py" = ["INP001"]
-"main.py" = ["INP001"]
-"docs/scripts/*.py" = ["INP001"]  # standalone docs helpers, not an importable package
-"tools/**" = ["INP001", "T201"]  # standalone repository helpers
-"examples/**" = ["INP001", "T201"]  # runnable scripts that print their results
+# ignore for contents of `tests`:
+# - S101 (flake8-bandit `AssertUsed`),
+# - D (pydocstyle)
+# - C901 (mccabe)
+# - INP001 (flake8-no-pep420)
+# - E721 (type-comparison)
+# - T20 (flake8-print)
+"tests/*" = ["S101", "D", "C901", "INP001", "E721", "T20"]
+# ignore for all `test_*.py` files
+# - ANN (flake8-annotations)
+# - I002 (isort required import)
 "tests/**/test_*.py" = ["ANN", "I002"]
+# ignore I002 (isort required import) for all `__init__.py` files
 "src/aegiss/**/__init__.py" = ["I002"]
-"*.ipynb" = ["I002"]
+# INP001 (flake8-no-pep420): the scripts of the local hooks (prek.toml) aren't a package
+".github/scripts/*" = ["INP001"]
+"src/aegiss/cli.py" = ["T20"]  # a CLI is expected to print to stdout
+# standalone scripts, not packages; the examples print their results
+"main.py" = ["INP001"]
+"mol_tagger.py" = ["INP001"]
+"docs/scripts/*.py" = ["INP001"]
+"examples/**" = ["INP001", "T201"]
 
 [tool.ruff.lint.pycodestyle]
+# maximum line length to allow for line-length violations within documentation,
+# including standalone comments
 max-doc-length = 140
+# E501: see `line-length` above
 max-line-length = 120
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
-[tool.ruff.format]
-# keep the hand-aligned code blocks of the docs as written
-exclude = ["*.md"]
-docstring-code-format = true
-quote-style = "double"
-indent-style = "space"
-skip-magic-trailing-comma = false
-line-ending = "auto"
+[tool.ruff.lint.isort]
+required-imports = ["from __future__ import annotations"]
 
 
-[tool.ty.environment]
-python-version = "3.12"
-
+# ty checks every Python file of the project (src/, docs/, and the helpers of tests/ such as
+# conftest.py) except the git-ignored ones, for the lowest version of `requires-python`,
+# against the packages of the project environment (.venv), and fails on warnings too. To relax
+# a rule, for the project or for some files, add [tool.ty.rules] or [[tool.ty.overrides]]
+# here: https://docs.astral.sh/ty/reference/configuration/
 [tool.ty.src]
-include = ["src", "tests/conftest.py", "docs/scripts", "main.py", "mol_tagger.py", "tools", "examples"]
+# the test modules are not type-checked: they pass wrong types on purpose, and use mocks and
+# fixtures that a type checker can't follow (a pattern without `**/` only matches at the root)
+# neither are the tutorial notebooks, which ruff skips too
+exclude = ["**/test_*.py", "docs/tutorials/"]
 
 # The MolTagger GUI goes through qtpy and pyvistaqt, whose stubs miss most of the Qt enums
 # and the pyvista Plotter API that QtInteractor inherits.
@@ -235,8 +353,8 @@ include = ["src", "tests/conftest.py", "docs/scripts", "main.py", "mol_tagger.py
 include = ["src/aegiss/utils/mol_tagger/_window.py", "src/aegiss/utils/mol_tagger/_renderer.py"]
 
 [tool.ty.overrides.rules]
-unresolved-attribute = "ignore"
+missing-attribute = "ignore"
 invalid-argument-type = "ignore"
 invalid-assignment = "ignore"
-invalid-attribute-override = "ignore"
+incompatible-attribute-override = "ignore"
 not-subscriptable = "ignore"

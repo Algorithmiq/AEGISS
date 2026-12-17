@@ -53,7 +53,8 @@ def _projection_mol(mol: Any, basis: str | None) -> Any:
     if basis is None:
         return mol
     projection_mol = mol.copy()
-    projection_mol.atom = mol._atom  # noqa: SLF001 -- pyscf keeps the parsed geometry only here
+    # pyscf keeps the parsed geometry only in this private attribute
+    projection_mol.atom = mol._atom
     projection_mol.unit = (
         "B"  # in Bohr because `mol._atom` returns the coordinates in Bohr
     )

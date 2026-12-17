@@ -1,35 +1,35 @@
+# The labels that .github/workflows/labeler.yml adds to a pull request, from the files it
+# changes: https://github.com/actions/labeler. The labels are created by tasks/04-labels.sh
+# of the template, which gives them a color and a description; a label that doesn't exist yet
+# is created by the action without them.
+
 python:
   - changed-files:
-    - any-glob-to-any-file:
-      - "src/**"
-      - "tests/**"
-      - "examples/**"
-      - "*.py"
+      - any-glob-to-any-file:
+          - "src/**"
+          - "tests/**"
+          - "**/*.py"
 
 documentation:
   - changed-files:
-    - any-glob-to-any-file:
-      - "docs/**"
-      - "mkdocs.yml"
-      - "*.md"
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "mkdocs.yml"
+          - "**/*.md"
 
 ci:
   - changed-files:
-    - any-glob-to-any-file:
-      - ".github/**"
-      - "justfile"
-      - ".grant.yaml"
-      - "prek.toml"
-      - "codecov.yml"
-      - "sonar-project.properties"
-
-tools:
-  - changed-files:
-    - any-glob-to-any-file:
-      - "tools/**"
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "prek.toml"
+          - "justfile"
+          - "codecov.yml"
+          - "sonar-project.properties"
 
 dependencies:
   - changed-files:
-    - any-glob-to-any-file:
-      - "pyproject.toml"
-      - "uv.lock"
+      - any-glob-to-any-file:
+          - "pyproject.toml"
+          - "uv.lock"
+          - "flake.lock"
+          - ".github/dependabot.yml"

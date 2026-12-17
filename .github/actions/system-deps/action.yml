@@ -1,0 +1,16 @@
+name: Install the system libraries
+description: >-
+  Install the system packages that building or testing the project needs beyond the runner
+  image (MPI, BLAS, HDF5, ...), which .github/packages lists: apt.txt on Ubuntu, brew.txt on
+  macOS, and apt-<group>.txt or brew-<group>.txt for the jobs of one test group (TEST_GROUP).
+  Every job that builds the project calls this action before the build, so that a package added
+  to the lists reaches every workflow. The template owns this action and
+  .github/scripts/system-packages.sh, the project owns the lists. See "System libraries" in
+  docs/developer-guide/dependencies.md.
+
+runs:
+  using: composite
+  steps:
+    - name: Install the system packages of .github/packages
+      shell: bash
+      run: bash .github/scripts/system-packages.sh

@@ -1,6 +1,8 @@
 # Docs: https://docs.codecov.com/docs/codecov-yaml
 #
-# One coverage.py XML per commit from qa-analysis.yml; test results from every test.yml leg.
+# The coverage comes from the job `coverage-report` of qa.yml, the test results from the job
+# `publish-test-results` of test.yml. docs/developer-guide/sonarcloud.md says what SonarQube
+# Cloud keeps.
 
 coverage:
   precision: 2
@@ -8,8 +10,8 @@ coverage:
   range: "70...100"
 
   status:
-    # Informational so a dip never blocks a PR while the coverage setup is still
-    # stabilising; flip to a real threshold once the baseline on `main` is trusted.
+    # informational: a dip in coverage never fails a pull request. Set a target once the
+    # coverage of `main` is trusted
     project:
       default:
         informational: true
@@ -17,17 +19,17 @@ coverage:
       default:
         informational: true
 
-# `require_base: false` lets the PR comment appear even before `main` has an
-# uploaded baseline to diff against.
+# without `require_base`, the comment also comes before `main` has a report to compare with
 comment:
   layout: "condensed_header, diff, flags, components, condensed_files"
   behavior: default
   require_base: false
   require_head: true
 
-# Wait for every expected upload before finalising, so the merged report is not
-# computed from a partial set of the matrix legs.
+# wait for every job of the commit, so the report isn't made from part of the uploads. Then
+# report even if a check failed: the uploads run after failed tests too, and without
+# `require_ci_to_pass: false` a commit with a failing check would get no Codecov status
 codecov:
-  require_ci_to_pass: true
+  require_ci_to_pass: false
   notify:
     wait_for_ci: true
