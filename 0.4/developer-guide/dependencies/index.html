@@ -1,0 +1,2318 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Atomic Orbital and Entropy based Guided Inference for Space Selection">
+      
+      
+      
+        <link rel="canonical" href="https://algorithmiq.github.io/AEGISS/0.4/developer-guide/dependencies/">
+      
+      
+        <link rel="prev" href="../commits-and-labels/">
+      
+      
+        <link rel="next" href="../sbom-and-licenses/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Managing Dependencies - AEGISS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#managing-dependencies" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="AEGISS" class="md-header__button md-logo" aria-label="AEGISS" data-md-component="logo">
+      
+  <img src="../../assets/images/aegiss-logo-darkmode.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AEGISS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Managing Dependencies
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="To the Dark-side"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="To the Dark-side" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Algorithmiq/AEGISS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Algorithmiq/AEGISS
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../orbital_indexing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orbital Index Base
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../parameters/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Choosing Parameters
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorials/" class="md-tabs__link">
+          
+  
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../uhf/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  UHF References
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../moltagger/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  MolTagger
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../citing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Citing AEGISS
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../contributing/" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="AEGISS" class="md-nav__button md-logo" aria-label="AEGISS" data-md-component="logo">
+      
+  <img src="../../assets/images/aegiss-logo-darkmode.svg" alt="logo">
+
+    </a>
+    AEGISS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Algorithmiq/AEGISS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Algorithmiq/AEGISS
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orbital_indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orbital Index Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing Parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/01_scf_and_localization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 1 — SCF and Orbital Localization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/02_dmrg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 2 — DMRG and Single-Orbital Entropies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/03_ao_projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 3 — AO Projection and Chemical Character Screening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/04_aegiss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 4 — Complete AEGISS Workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/05_unrestricted/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 5 — Unrestricted (UHF) references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../uhf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UHF References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../moltagger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MolTagger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../citing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing AEGISS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../documenting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documenting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commits-and-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commits and Labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Managing Dependencies
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Managing Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#system-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System libraries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-uv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why uv?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-do-i-handle-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How do I handle dependencies?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-does-dependabot-group-the-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How does Dependabot group the updates?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How does Dependabot group the updates?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-dependency-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a dependency group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-or-removing-a-package-of-a-dependency-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding or removing a package of a dependency group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removing-a-dependency-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removing a dependency group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-ways-to-split-the-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other ways to split the updates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automated-pull-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automated pull requests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automated pull requests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-are-ruff-and-ty-updated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How are ruff and ty updated?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-are-the-other-hooks-updated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How are the other hooks updated?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sbom-and-licenses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBOM and License Check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dependency-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependency Scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning for Secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning Scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nix Development Shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sonarcloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarCloud
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coding-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Copilot Coding Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/active_space/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Active Space
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/initial_guess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Initial Guess
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/wavefunction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wavefunction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/localization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Localization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#system-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System libraries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-uv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why uv?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-do-i-handle-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How do I handle dependencies?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-does-dependabot-group-the-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How does Dependabot group the updates?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How does Dependabot group the updates?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-dependency-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a dependency group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-or-removing-a-package-of-a-dependency-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding or removing a package of a dependency group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removing-a-dependency-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removing a dependency group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-ways-to-split-the-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other ways to split the updates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#automated-pull-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automated pull requests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Automated pull requests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-are-ruff-and-ty-updated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How are ruff and ty updated?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-are-the-other-hooks-updated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How are the other hooks updated?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="managing-dependencies">Managing dependencies</h1>
+<p>The dependencies are organized in a hierarchy:</p>
+<ul>
+<li>system dependencies. If any, these are satisfied through the system package manager (or the module system on HPC clusters): see <a href="#system-libraries">System libraries</a>.</li>
+<li>run dependencies, <em>e.g.</em> those specified in the <code>dependencies</code> array in
+  <code>pyproject.toml</code> and which are required to run <code>AEGISS</code> in production. These
+  can be satisfied through <a href="https://docs.astral.sh/uv/">uv</a>.</li>
+<li>development dependencies, <em>e.g.</em> those specified in the
+  <code>[dependency-groups]</code> table in <code>pyproject.toml</code>. These are <strong>not</strong>
+  needed in production and can be satisfied through <a href="https://docs.astral.sh/uv/">uv</a>. <code>uv sync</code> (<code>just build</code>)
+  installs the groups that <code>default-groups</code> of <code>[tool.uv]</code> lists; <code>--group &lt;name&gt;</code> adds
+  another, and <code>--no-default-groups</code> with <code>--group &lt;name&gt;</code> installs some of them only, as
+  the workflows do. Never use <code>--all-groups</code>: it fails once two groups conflict
+  (<code>[tool.uv] conflicts</code>).</li>
+<li>extra dependencies, <em>e.g.</em> those specified in the
+  <code>[project.optional-dependencies]</code> table in <code>pyproject.toml</code> and that are
+  required in production to enable optional features. These can also be satisfied
+  with <a href="https://docs.astral.sh/uv/">uv</a>.</li>
+</ul>
+<h2 id="system-libraries">System libraries</h2>
+<p>A library that the build or the tests need and that uv doesn't install (MPI, BLAS, HDF5, ...)
+goes in the package lists of <code>.github/packages</code>, one package per line (<code>#</code> starts a comment):</p>
+<ul>
+<li><code>apt.txt</code>: the Ubuntu packages (<code>apt-get</code>), and <code>brew.txt</code>: the macOS ones (Homebrew);</li>
+<li><code>apt-&lt;group&gt;.txt</code> and <code>brew-&lt;group&gt;.txt</code>: the packages that only the jobs of one
+  <a href="../testing/#test-groups">test group</a> need, such as <code>apt-mpi.txt</code> for the group <code>mpi</code>.</li>
+</ul>
+<p>The project owns the lists: <code>copier update</code> doesn't touch them.
+<code>.github/scripts/system-packages.sh</code> installs them, with the package manager of the machine:</p>
+<ul>
+<li><strong>GitHub Actions</strong>: every job that builds the project calls the local action
+  <code>.github/actions/system-deps</code> before the build, and the action runs the script. A package
+  added to a list therefore reaches every workflow, including the monthly update of the tools
+  (<code>update-tools.yml</code>), which builds the project too.</li>
+<li><strong>The DevContainer</strong>: <code>.devcontainer/Dockerfile</code> lists the packages of <code>apt.txt</code> and every
+  <code>apt-&lt;group&gt;.txt</code> with the script (<code>--all --print</code>), and installs them with the packages of
+  the template, in a layer of the image that Docker builds again only when a list or the script
+  changes. Rebuild the container after changing a list.</li>
+</ul>
+<p>The script runs on your machine too: <code>.github/scripts/system-packages.sh --print</code> lists the
+packages, with <code>TEST_GROUP=mpi</code> those of the group <code>mpi</code> as well, or <code>--all</code> every list.</p>
+<p>Two environments name the packages differently, and need them listed apart:</p>
+<ul>
+<li><strong>The Nix shell</strong>: the <code>packages</code> of <code>nix/devshell.nix</code>, with their nixpkgs names.</li>
+</ul>
+<p>A library that only some tests need, such as MPI for <code>mpirun</code>, goes with a dependency group
+outside <code>default-groups</code>, so that <code>just build</code> and <code>just test</code> work without it: see
+<a href="../testing/#tests-that-need-mpi-or-a-gpu">Tests that need MPI or a GPU</a>. In <code>test.yml</code>, its
+packages go in the lists of the <a href="../testing/#test-groups">test group</a> that runs those tests: the
+steps of its jobs have the group in <code>TEST_GROUP</code>, which the script reads. So do the jobs
+<code>coverage</code> of <code>qa.yml</code>.</p>
+<p>The other workflows have no <code>TEST_GROUP</code>: in <code>lint.yml</code>, <code>docpages.yml</code>, <code>update-tools.yml</code> and
+<code>copilot-setup-steps.yml</code>, the lists of a group aren't installed. A
+library that one of their builds compiles against (<code>lint.yml</code> installs <code>--all-extras</code>) or that
+they run goes in <code>apt.txt</code>. List only what is needed, though: <code>uv sync</code> installs the mpi4py
+wheel without a system MPI, running it needs the runtime of Open MPI (<code>openmpi-bin</code>), and only
+code that compiles against MPI needs <code>libopenmpi-dev</code>.</p>
+<p>What no package provides (a download, a toolkit with its own installer) goes in a step of
+<code>.github/actions/system-deps/action.yml</code>, after the one that runs the script: the template
+owns the action, so an update can conflict there.</p>
+<h2 id="why-uv">Why uv?</h2>
+<p>There are many command-line tools to interact with public and private Python package indexes.
+<a href="https://docs.astral.sh/uv/">uv</a> is one of the newest around and it's a legitimate question to ask <strong>why not
+use simply [pip]?</strong></p>
+<ul>
+<li><a href="https://docs.astral.sh/uv/">uv</a> has a lockfile format which is compact and multi-platform.</li>
+<li><a href="https://docs.astral.sh/uv/">uv</a> allows granular control over <em>which index</em> to use to gather <em>which
+  dependency</em> from. This is important when interacting with private indexes.</li>
+<li><a href="https://docs.astral.sh/uv/">uv</a> is very fast.</li>
+</ul>
+<h2 id="how-do-i-handle-dependencies">How do I handle dependencies?</h2>
+<p>What you would need to do is:</p>
+<ul>
+<li>Modify the <code>pyproject.toml</code> as needed.</li>
+<li>Run <code>just build</code> (<code>uv sync</code>) to re-install <code>AEGISS</code> with the modified dependency list and regenerate the lockfile.</li>
+</ul>
+<h2 id="how-does-dependabot-group-the-updates">How does Dependabot group the updates?</h2>
+<p>Dependabot opens the pull requests that update the dependencies of the Python project
+(<code>uv</code>), the GitHub Actions, the DevContainer features, the DevContainer images and the Nix
+flake (<code>flake.lock</code>, see <a href="../nix/">Nix development shell</a>). Its
+configuration is <code>.github/dependabot.yml</code>. Each ecosystem has <strong>groups</strong>: Dependabot opens
+one pull request per group, instead of one per dependency.</p>
+<p>The Python updates are grouped like the <a href="https://docs.astral.sh/uv/concepts/projects/dependencies/#dependency-groups">dependency groups</a> of <code>pyproject.toml</code>: one
+Dependabot group per dependency group, plus <code>dependencies</code> for the dependencies of the
+package and anything else. The updates of the test tools and of the documentation tools,
+for example, come in separate pull requests, which can be reviewed and merged
+independently. The other ecosystems have a single group, matching all their dependencies,
+except GitHub Actions: its group <code>release-tools</code> has the references to the workflows and
+actions of release-tools, which are pinned by tag and must all move to the same one, and
+<code>github-actions</code> has the rest.</p>
+<p>Dependabot can't read the dependency groups of <code>pyproject.toml</code> by itself: each of its
+groups lists the names of the packages it takes (<code>patterns</code>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">package-ecosystem</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;uv&quot;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="nt">groups</span><span class="p">:</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w">            </span><span class="c1"># the name only appears in the branch and title of the pull request</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">        </span><span class="nt">patterns</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;coverage&quot;</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;pytest&quot;</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="c1"># ... one group per dependency group ...</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">dependencies</span><span class="p">:</span><span class="w">    </span><span class="c1"># the catch-all group, always last</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">        </span><span class="nt">patterns</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;*&quot;</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<p>A package goes in the <strong>first</strong> group that matches it. The catch-all group <code>dependencies</code>
+comes last, so it only takes what the others don't list: a package missing from the lists
+still gets its updates, only in the wrong pull request.</p>
+<h3 id="adding-a-dependency-group">Adding a dependency group</h3>
+<ol>
+<li>Add the group to <code>pyproject.toml</code>, e.g. <code>uv add --group bench pytest-benchmark asv</code>, and
+   to <code>default-groups</code> of <code>[tool.uv]</code>, so that <code>just build</code> installs it. Leave it out if it
+   needs hardware or system tools that not every machine has (MPI, a GPU), or if it conflicts
+   with another group: install it with <code>just build --group bench</code>.</li>
+<li>
+<p>In <code>.github/dependabot.yml</code>, add a group with the same name to the <code>uv</code> entry,
+   <strong>before</strong> <code>dependencies</code>, and list the packages of the dependency group:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="w">      </span><span class="nt">bench</span><span class="p">:</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">        </span><span class="nt">patterns</span><span class="p">:</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;pytest-benchmark&quot;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;asv&quot;</span>
+</code></pre></div>
+<p>Use the names of the packages as <code>uv.lock</code> writes them (lowercase, <code>-</code> instead of <code>_</code>
+and <code>.</code>), without extras or version specifiers: <code>coverage[toml]&gt;=7</code> is <code>coverage</code>.
+List only the packages written in the dependency group, not the packages of an
+<code>{ include-group = ... }</code>, which belong to their own group.</p>
+</li>
+</ol>
+<h3 id="adding-or-removing-a-package-of-a-dependency-group">Adding or removing a package of a dependency group</h3>
+<p>Add the name to (or remove it from) the <code>patterns</code> of the matching Dependabot group. A
+package that is in no list goes to <code>dependencies</code>, and a name that matches no package does
+nothing: neither breaks the updates, but the pull requests stop matching the dependency
+groups.</p>
+<h3 id="removing-a-dependency-group">Removing a dependency group</h3>
+<p>Remove the group from <code>pyproject.toml</code> (<code>uv remove --group bench pytest-benchmark asv</code>, or
+delete it by hand and run <code>uv lock</code>), then its group from <code>.github/dependabot.yml</code>.</p>
+<h3 id="other-ways-to-split-the-updates">Other ways to split the updates</h3>
+<p>The <code>groups</code> of every ecosystem accept more options (see the <a href="https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#groups--">options reference</a> and the
+guide to <a href="https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/optimizing-pr-creation-version-updates#grouping-related-dependencies-together">group updates</a>):</p>
+<ul>
+<li><code>patterns</code> and <code>exclude-patterns</code> select the dependencies by name, and <code>*</code> matches any
+  characters: <code>patterns: ["mkdocs*"]</code>.</li>
+<li><code>update-types</code> limits a group to <code>major</code>, <code>minor</code> or <code>patch</code> updates. For example, a group
+  of <code>update-types: ["minor"]</code> for <code>*</code>, listed before the catch-all group, takes the minor
+  updates, and major updates (more likely to break something) get a pull request apart.</li>
+<li>A group applies to version updates unless it has <code>applies-to: security-updates</code>: a group
+  with that value, and <code>patterns: ["*"]</code>, bundles security updates, which are otherwise one
+  pull request per vulnerable dependency.</li>
+</ul>
+<p><code>prek run --all-files</code> checks <code>.github/dependabot.yml</code> against its schema. To see
+the new groups at work after merging, open <strong>Insights → Dependency graph → Dependabot</strong>,
+and click <strong>Check for updates</strong> on the <code>uv</code> entry.</p>
+<p>The <code>uv</code> entry ignores patch updates, <code>ruff</code> and <code>ty</code>: their versions are pinned twice,
+in <code>pyproject.toml</code> and in their <code>prek</code> hook (<code>prek.toml</code>), and the two have to change
+together. The <code>update-tools</code> workflow does it (see <a href="#how-are-ruff-and-ty-updated">below</a>).
+Dependabot checks the Python dependencies on the 1st and 15th of the month, the rest
+monthly. Every ecosystem has a <strong>cooldown</strong> of 7 days: a new release is only proposed once it
+is a week old, so that a compromised release can be caught and yanked before it reaches the
+project. Security updates are not delayed. See the <a href="https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#groups--">options reference</a> and the guide to
+<a href="https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/optimizing-pr-creation-version-updates#grouping-related-dependencies-together">group updates</a>.</p>
+<h2 id="automated-pull-requests">Automated pull requests</h2>
+<p>Dependabot and the <code>update-tools</code> workflow open pull requests to keep the dependencies and
+the tools up to date. The workflow <code>automation-prs-approve-and-automerge.yml</code> handles the
+pull requests of <code>dependabot[bot]</code> and <code>github-actions[bot]</code>, with the organization secret
+<code>APPROVE_AUTO_MERGE_PAT</code>:</p>
+<ul>
+<li><strong>Minor and patch updates</strong> are approved, with auto-merge on: they are merged (through the
+  merge queue) as soon as the required checks pass. For a grouped pull request, the
+  largest update of the group counts.</li>
+<li><strong>Major updates</strong>, and the pull requests of GitHub Actions, are not approved. The workflow
+  asks the team <code>Algorithmiq/software-engineers</code> to review them, and comments why (once per pull request).
+  It turns on auto-merge, so the pull request is merged once it is approved.</li>
+</ul>
+<p>The token needs the permissions Pull requests, Contents and Workflows, all read and write:
+Workflows to merge the pull requests that change a workflow, as every GitHub Actions update
+does.</p>
+<h3 id="how-are-ruff-and-ty-updated">How are ruff and ty updated?</h3>
+<p><code>ruff</code> and <code>ty</code> are pinned (<code>"ruff==X"</code> in the <code>dev</code> group of <code>pyproject.toml</code>) and have a
+<code>prek</code> hook with the same version (<code>rev = "vX"</code> of <code>ruff-pre-commit</code> and <code>ty-pre-commit</code> in
+<code>prek.toml</code>). The versions have to be equal, and Dependabot ignores both tools, because it
+can't change the two files together.</p>
+<p>The <code>update-tools</code> workflow does. On the 1st of every month (or when you run it from
+<strong>Actions → Update tools → Run workflow</strong>), for each tool, it:</p>
+<ol>
+<li>looks up the latest release on PyPI that is at least 7 days old, like the cooldown of
+   Dependabot, and stops if the project already has it;</li>
+<li>sets the version in <code>pyproject.toml</code> and in <code>prek.toml</code>, and runs
+   <code>uv lock --upgrade-package &lt;tool&gt;</code>;</li>
+<li>for ruff, applies the safe fixes of the new version and formats the project
+   (<code>just fmt</code>: <code>ruff check --fix</code>, then <code>ruff format</code>);</li>
+<li>runs the hooks (<code>prek run --all-files</code>);</li>
+<li>opens a pull request, <code>chore(deps-dev): update &lt;tool&gt; from X to Y</code>, on the branch
+   <code>chore-deps-update-&lt;tool&gt;-Y</code>. Its description links the notes of every release in between,
+   lists the changed files and the result of the hooks. If a hook failed, the pull request is a
+   <strong>draft</strong>, with the end of the output of the hooks in its description: fix what they report
+   (<code>just build --all-extras</code>, then <code>just lint</code>), push to the
+   branch and mark the pull request ready for review.</li>
+</ol>
+<p>The workflow opens the pull request with the organization secret <code>APPROVE_AUTO_MERGE_PAT</code>
+and not with the <code>GITHUB_TOKEN</code>: the checks don't run on a pull request opened with the
+<code>GITHUB_TOKEN</code>. The owner of the token is therefore the <strong>author</strong> of the pull request, so
+<code>automation-prs-approve-and-automerge.yml</code>, which only approves the pull requests of bots,
+does not approve it: a maintainer has to review it. A new ruff can reformat the project or
+report new findings, and that deserves a look.</p>
+<h3 id="how-are-the-other-hooks-updated">How are the other hooks updated?</h3>
+<p>Dependabot can't update the <code>rev</code> of the other hooks of <code>prek.toml</code> (<code>pre-commit-hooks</code>,
+<code>gitleaks</code>, <code>zizmor</code>, …): its <code>pre-commit</code> ecosystem only reads <code>.pre-commit-config.yaml</code>
+(<a href="https://github.com/dependabot/dependabot-core/issues/15271">dependabot-core#15271</a> asks for
+<code>prek.toml</code>; once that is done, the hooks can move to a <code>pre-commit</code> entry of
+<code>dependabot.yml</code>, and the job below can go). The same <code>update-tools</code> workflow does it, in a
+second job, on the 1st of every month (or <strong>Actions → Update tools → Run workflow</strong>):</p>
+<ol>
+<li>runs <code>prek update --cooldown-days 7</code>, with the <code>prek</code> of <code>uv.lock</code>, without the ruff and ty
+   hooks, which the jobs above move together with their pins: a release has to be a week old,
+   like the cooldown of Dependabot;</li>
+<li>stops if nothing changed. Otherwise it moves the <code>shellcheck-py</code> version that the
+   <code>actionlint</code> hook installs to the <code>rev</code> of the <code>shellcheck</code> hook, which have to match, and
+   runs the hooks (<code>prek run --all-files</code>);</li>
+<li>opens one pull request, <code>chore(deps-dev): update the prek hooks</code>, on the branch
+   <code>chore-deps-update-prek-hooks</code>. Its description lists the old and the new <code>rev</code> of each hook
+   and the result of the hooks; if a hook failed, it is a <strong>draft</strong>, like above. A pull request
+   that is still open is updated next month, not duplicated.</li>
+</ol>
+<p>It is opened with <code>APPROVE_AUTO_MERGE_PAT</code> too, so a maintainer reviews it.</p>
+<p>When the pull request moves <code>gitleaks</code>, compare the rule <code>generic-api-key</code> of
+<code>.gitleaks.toml</code> with the one in <code>config/gitleaks.toml</code> of the new release before you merge:
+the file has a copy of its regex, changed to find secrets in notebooks, and the copy doesn't
+follow upstream by itself (see <a href="../secrets/#keeping-the-notebook-rule-up-to-date">Scanning for secrets</a>).</p>
+<p>Pull requests opened with the <code>GITHUB_TOKEN</code> don't start other workflows: neither the
+approval workflow, nor the checks. Open any other pull request that you automate with a
+token that does.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../commits-and-labels/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Commits and Labels">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Commits and Labels
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../sbom-and-licenses/" class="md-footer__link md-footer__link--next" aria-label="Next: SBOM and License Check">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                SBOM and License Check
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Algorithmiq Ltd &middot; Released under the <a href="https://github.com/Algorithmiq/AEGISS/blob/main/LICENSE">Apache License 2.0</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "content.tooltips"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

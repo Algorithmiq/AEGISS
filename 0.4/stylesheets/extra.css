@@ -1,0 +1,25 @@
+/* The logo is a wide wordmark: Material's default 1.2rem height makes the text unreadable. */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 2rem;
+}
+
+/* The wordmark already names the site. Below this width Material hides the header logo, so the
+   site name stays there as the only branding. The page title still appears on scroll. */
+@media screen and (min-width: 76.25em) {
+  .md-header__title .md-header__topic:first-child {
+    visibility: hidden;
+  }
+}
+
+/* Dark scheme primary: the navy the dark-mode logo was drawn on, so its whole ring stays visible
+   in the header. Slate colours links with the primary unless told otherwise, and navy is
+   unreadable on the dark background, so links take the ring green instead. */
+[data-md-color-scheme="slate"][data-md-color-primary="custom"] {
+  --md-primary-fg-color: #13303f;
+  --md-primary-fg-color--light: #1f4a5f;
+  --md-primary-fg-color--dark: #0b1d26;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-typeset-a-color: #1fa58a;
+}
