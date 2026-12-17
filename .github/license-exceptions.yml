@@ -13,3 +13,17 @@
 # src/aegiss/wavefunction/dmrg_subprocess.py. Anything that ships block2 itself (a container
 # image, a frozen bundle) must meet the GPL for block2.
 block2: GPL-3.0-only, run as a separate program and never imported
+
+# Intel's binaries, which the Linux x86_64 wheels of block2 depend on. AEGISS doesn't ship them:
+# the user's installer downloads them from PyPI, where Intel publishes them. Ask Legal before
+# shipping them (a container image, a frozen bundle) or offering AEGISS as a hosted service: the
+# Intel EULA for Developer Tools forbids SaaS use, and allows redistribution only as part of a
+# product. block2 runs without the two packages under that EULA.
+intel-cmplr-lib-ur: Intel EULA for Developer Tools, dependency of intel-openmp, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+intel-openmp: Intel EULA for Developer Tools, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+mkl: Intel Simplified Software License, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+mkl-include: Intel Simplified Software License, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+tbb: Intel Simplified Software License, dependency of mkl, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+tcmlib: Intel Simplified Software License, dependency of tbb, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
+# its metadata has the classifier "Other/Proprietary License", which the check reads
+umf: Apache-2.0 with LLVM exceptions, dependency of Intel's runtime libraries

@@ -35,6 +35,7 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
+  # when you bump it, compare [[tool.uv.dependency-metadata]] below with the new wheels
   "block2==0.5.4",
   "cyclopts>=5",
   "matplotlib>=3.9",
@@ -99,6 +100,20 @@ python-preference = "only-managed"
 # rebuild the editable install when a tag moves the hatch-vcs version
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
+# Only the Linux x86_64 wheels of block2 declare MKL, which they link to. uv reads the
+# dependencies from a single wheel of the release, a macOS one, and would leave MKL out of
+# uv.lock: block2main then fails to start. pip reads the wheel that it installs, so users of the
+# published package aren't affected. This only changes how uv resolves this project.
+[[tool.uv.dependency-metadata]]
+name = "block2"
+requires-dist = [
+  "numpy",
+  "psutil",
+  "scipy",
+  "intel-openmp; sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "mkl<=2024.2.2; sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "mkl-include; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 
 [tool.hatch.version]
 source = "vcs"
