@@ -9,10 +9,10 @@ This directory contains the source for the AEGISS documentation site, built with
 **1. Install the `docs` dependency group**
 
 ```bash
-just build --group docs
+just build
 ```
 
-This pulls in `mkdocs-material`, `mkdocs-jupyter`, and `mkdocstrings[python]`.
+The default groups include `docs`, with `mkdocs-material`, `mkdocs-jupyter`, and `mkdocstrings[python]`.
 
 **2. Preview with live reload**
 
@@ -49,6 +49,7 @@ docs/
   developer.md        # developer guide: architecture and extending
   testing.md          # developer guide: tests
   documenting.md      # developer guide: docstrings and doc pages
+  developer-guide/    # developer guide: the pages of the company template (muoturi)
   tutorials/
     index.md          # tutorials overview
     01_scf_and_localization.ipynb
@@ -106,6 +107,7 @@ Docstrings follow the **Google** style (configured in `mkdocs.yml`).
 
 ## Publishing
 
-`.github/workflows/docs.yml` builds the site, runs the doc code blocks and the
-examples, and checks the links on every pull request. On `main` it also deploys the
-site to GitHub Pages (Settings → Pages → Source: GitHub Actions).
+`.github/workflows/docpages.yml` builds the site, runs the doc code blocks and the
+examples, and checks the links on the pull requests that can change the docs. It also
+deploys `dev` from `main` and `X.Y` from each release tag to the `gh-pages` branch, which
+GitHub Pages serves (Settings → Pages → Source: Deploy from a branch, `gh-pages`).

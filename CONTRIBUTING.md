@@ -41,19 +41,18 @@ all interactions in this repository, including issues and PRs.
 
 ## Development setup
 
-AEGISS requires Python ≥ 3.12 and uses [uv](https://github.com/astral-sh/uv) for
+AEGISS supports Python 3.11 to 3.14 and uses [uv](https://github.com/astral-sh/uv) for
 dependency management.
 
 ```bash
 git clone https://github.com/Algorithmiq/AEGISS.git
 cd AEGISS
-uv sync --all-groups --all-extras   # dev, test, docs, interactive groups + viz extra
+just build --all-extras             # dev, test, docs, interactive groups + viz extra
 source .venv/bin/activate
-prek install                        # install the git hooks
+prek install                        # install the git hooks, the commit message check included
 ```
 
-A bare `uv sync` installs only the default `dev` group (ruff, ty, prek, pytest); the
-`test`, `docs`, and `interactive` groups are opt-in.
+`just build` is `uv sync`, which installs every dependency group by default.
 
 See [docs/installation.md](docs/installation.md) for the environment variables that
 control memory and scratch space (`OMP_NUM_THREADS`, `SCRATCH_DIR`, `MEM`,
@@ -116,9 +115,8 @@ mocking `block2`/DMRG calls over running them where the test isn't about DMRG it
 ### Documentation
 
 ```bash
-uv sync --group docs
-mkdocs serve                        # live-reload preview at http://127.0.0.1:8000
-mkdocs build                        # write the static site to site/
+just serve-docs                     # live-reload preview at http://127.0.0.1:8000
+just docs                           # write the static site to site/
 ```
 
 See [docs/README.md](docs/README.md) for the docs layout and how to add a page. If you
@@ -129,16 +127,11 @@ add a page or a tutorial notebook, add it to the `nav:` tree in
 
 AEGISS is released under Apache-2.0, so its runtime dependencies must be compatible with
 it.
-The SBOM workflow checks every pull request that touches the dependencies against the
-policy in [.grant.yaml](.grant.yaml). To run the same check locally you need
-[grant](https://oss.anchore.com/docs/installation/grant/) on your `PATH`:
-
-```bash
-just sbom sbom-check                # write sbom/*.cdx.json and check their licenses
-```
-
-If a new dependency fails the check, review its license; record an accepted exception in
-`ignore-packages` together with the reason it passes.
+The Licenses workflow checks every pull request that touches the dependencies against the
+`open-source` policy of release-tools. If a new dependency fails the check, review its
+license; record an accepted exception in
+[.github/license-exceptions.yml](.github/license-exceptions.yml) together with the reason it
+passes. [SBOM and license check](docs/developer-guide/sbom-and-licenses.md) has the details.
 
 ## Reporting a security issue
 

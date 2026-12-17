@@ -87,6 +87,7 @@ markdown_extensions:
   - admonition
   - pymdownx.details
   - attr_list
+  - footnotes
   - md_in_html
   - pymdownx.arithmatex:
       generic: true
@@ -130,6 +131,17 @@ nav:
     - Architecture: developer.md
     - Testing: testing.md
     - Documenting: documenting.md
+    - Writing Tests: developer-guide/testing.md
+    - Commits and Labels: developer-guide/commits-and-labels.md
+    - Managing Dependencies: developer-guide/dependencies.md
+    - SBOM and License Check: developer-guide/sbom-and-licenses.md
+    - Dependency Scan: developer-guide/dependency-scan.md
+    - Scanning for Secrets: developer-guide/secrets.md
+    - Versioning Scheme: developer-guide/versioning.md
+    - Releasing: developer-guide/releasing.md
+    - Nix Development Shell: developer-guide/nix.md
+    - SonarCloud: developer-guide/sonarcloud.md
+    - Copilot Coding Agent: developer-guide/coding-agent.md
   - API Reference:
     - Overview: api/index.md
     - Active Space: api/active_space.md

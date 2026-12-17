@@ -1,13 +1,13 @@
 # Installation
 
-AEGISS requires Python ≥ 3.12 and uses [uv](https://github.com/astral-sh/uv) for
+AEGISS supports Python 3.11 to 3.14 and uses [uv](https://github.com/astral-sh/uv) for
 dependency management.
 
 ```bash
 git clone https://github.com/Algorithmiq/AEGISS.git
 cd AEGISS
 uv venv
-uv sync
+uv sync --no-default-groups   # without the development tools
 source .venv/bin/activate
 ```
 
@@ -17,7 +17,7 @@ An interactive 3D molecular viewer for selecting atoms and generating PySCF-comp
 `ao_labels` strings ready to paste into `ProjectionConfig`. Requires the `viz` extra:
 
 ```bash
-uv sync --extra viz
+uv sync --no-default-groups --extra viz
 ```
 
 ## Environment variables
@@ -73,15 +73,14 @@ logging.getLogger("aegiss").setLevel(logging.WARNING)
 ## Development
 
 ```bash
-uv sync --all-groups --all-extras   # install every dependency group (dev, test, docs, …) + extras
-prek install                        # install git hooks
-pytest                              # run test suite
-pytest --cov=aegiss                 # run with coverage report
+just build --all-extras             # install every dependency group (dev, test, docs, …) + extras
+uv run prek install                 # install git hooks
+just test                           # run test suite
+just coverage                       # run with coverage report
 ```
 
-A bare `uv sync` installs only the default `dev` group (ruff, ty, prek, pytest); the
-`test`, `docs`, and `interactive` groups are opt-in, hence `--all-groups` above (or, more
-narrowly, `uv sync --group test` to just run the suite).
+A bare `uv sync` installs every dependency group (`dev`, `test`, `docs` and `interactive`); for
+less, name the groups: `uv sync --no-default-groups --group test` is enough to run the suite.
 
 Code style is enforced by **ruff** (linting + formatting) and **ty** (type checking).
 Both run automatically as git hooks (via [prek](https://github.com/j178/prek)) and in CI.
@@ -89,6 +88,5 @@ Both run automatically as git hooks (via [prek](https://github.com/j178/prek)) a
 To build and preview the documentation locally:
 
 ```bash
-uv sync --group docs
-mkdocs serve
+just serve-docs
 ```
