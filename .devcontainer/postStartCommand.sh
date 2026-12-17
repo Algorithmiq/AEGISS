@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
 
-just build --all-groups --all-extras
-uv run --no-sync prek install --install-hooks
+
+# install project with all dependencies
+uv sync --all-extras
+
+# install the git hooks, and the environments of those that need one
+uv run prek install --prepare-hooks

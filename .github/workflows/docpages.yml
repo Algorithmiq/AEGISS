@@ -1,0 +1,168 @@
+# Builds and checks the documentation, and deploys it to the gh-pages branch with mike
+# (`just docs-deploy`): one version per release plus `dev`, the unreleased docs of main. The
+# template deploys a single version instead: keep this difference when `copier update`
+# conflicts here. GitHub Pages must deploy from the branch gh-pages (repository settings, Pages).
+name: Documentation
+
+# specify which events will trigger this workflow
+on:
+  # run on all pushed to main
+  push:
+    branches:
+      - main
+    # final releases only: no pre-releases, no development tags of main, no baseline
+    tags: ["v*", "!v*a*", "!v*b*", "!v*rc*", "!v*.dev*", "!v0.0.0"]
+  # PRs trigger for the "opened", "reopened", "synchronize" events (default) and
+  # "ready_for_review", but only when the docs can change (src/ feeds the API reference)
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize # when new commits are pushed to the PR
+      - ready_for_review # when the PR is un-drafted
+    paths:
+      - docs/**
+      - README.md
+      - examples/**
+      - .lychee.toml
+      - mkdocs.yml
+      - src/**
+      - pyproject.toml
+      - uv.lock
+      # the build runs `just docs`
+      - justfile
+      - .github/workflows/docpages.yml
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# nothing by default: each job asks for the permissions it needs
+permissions: {}
+
+# Allow one concurrent deployment: a new push to a pull request cancels the previous run,
+# but never a deployment of main halfway
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  COLUMNS: 120
+  FORCE_COLOR: 3
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    # notebooks and compiled extensions are slow to build
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          # no cache: the workflow also runs for the release tags
+          enable-cache: false
+          python-version: "3.11"
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      - name: Install the system libraries
+        uses: ./.github/actions/system-deps
+
+      - name: Install package
+        run: |
+          just build --locked --no-progress --no-default-groups --group docs --group test
+
+      # uv tree takes neither --extra nor --no-sync: don't copy the arguments of `just build`
+      - name: Python environment information
+        run: |
+          uv tree --no-default-groups --group docs --group test
+
+      - name: Get AEGISS version
+        run: |
+          uv run --no-sync python -c "import aegiss; print(aegiss.__version__)"
+
+      - name: Build docs
+        run: |
+          just docs
+
+      - name: Run the code blocks in the docs and README
+        run: just doctest
+
+      - name: Run the examples
+        run: just example
+
+      - name: Check the links of the built site, external ones included
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8  # v2.9.0
+        with:
+          args: "--config .lychee.toml 'site/**/*.html'"
+          fail: true
+
+  # A manual run on a release tag redeploys that release, e.g. when its deployment failed
+  deploy:
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    # the only job that pushes to gh-pages
+    permissions:
+      contents: write
+    # every deployment pushes to gh-pages: queue them, never cancel one half-way
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          # mike pushes to gh-pages with them
+          persist-credentials: true
+
+      # no cache: this job can write to the repository
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+          python-version: "3.11"
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      - name: Install the system libraries
+        uses: ./.github/actions/system-deps
+
+      - name: Install package
+        run: just build --locked --no-progress --no-default-groups --group docs
+
+      - name: Commit as the Actions bot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Deploy the unreleased docs
+        if: github.ref == 'refs/heads/main'
+        run: just docs-deploy dev
+
+      # vX.Y.Z replaces the docs of X.Y and becomes the default version
+      - name: Deploy the release docs
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          just docs-deploy "${version%.*}" latest

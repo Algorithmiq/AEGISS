@@ -1,0 +1,10 @@
+# The system packages that building or testing the project needs on macOS (Homebrew): one per
+# line, `#` starts a comment. The macOS jobs of the workflows install them
+# (.github/actions/system-deps), and cibuildwheel for the macOS wheels.
+#
+# A package that only the jobs of one test group need goes in brew-<group>.txt, for example
+# brew-mpi.txt with `open-mpi`. apt.txt lists the same for Ubuntu. See "System libraries" in
+# docs/developer-guide/dependencies.md.
+
+# see apt.txt
+open-mpi

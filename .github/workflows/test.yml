@@ -1,79 +1,328 @@
-name: Tests
+name: Test AEGISS
 
+# specify which events will trigger this workflow
 on:
-  workflow_dispatch:
+  # run on all pushed to main
   push:
     branches:
       - main
+    # and on the tags that the release bot pushes (release events caused by GITHUB_TOKEN
+    # start no workflows). Not on the development tags (vX.Y.0.dev0) of main, which are no
+    # release. Not on v0.0.0 either: it is the baseline where the changelog starts, tagged
+    # on the initial commit when the repository was created, so it needs no test run.
+    tags: ["v*", "!v*.dev*", "!v0.0.0"]
   pull_request:
+    # edited: a change of the base, when the pull request below in a stack merges. An edit of
+    # the title or of the description runs nothing
+    types: [opened, synchronize, reopened, edited]
   merge_group:
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: The tests to run, "full" is what the merge queue runs
+        type: choice
+        options:
+          - full
+          - fast
+        default: full
+
+# nothing by default: each job asks for the permissions it needs
+permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-permissions:
-  contents: read
+  # the event is in the group: a push to main doesn't cancel the nightly run. An edit that
+  # doesn't change the base gets a group of its own: it cancels no run
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}
+  # never cancel the merge queue (GitHub removes a pull request whose check is cancelled) or a tag
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 env:
-  FORCE_COLOR: 3
   COLUMNS: 120
+  FORCE_COLOR: 3
 
 jobs:
-  package-tests:
-    name: Test ${{ matrix.runner }} py${{ matrix.python-version }}
+  # the tiers are described in docs/developer-guide/testing.md
+  plan:
+    name: Plan the tests
+    # nothing to test for an edit that doesn't change the base
+    if: ${{ !(github.event.action == 'edited' && !github.event.changes.base) }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    # contents: the checkout of the test groups, and the rules of main
+    permissions:
+      contents: read
+      # the merge commit of a pull request whose base changed
+      pull-requests: read
+    outputs:
+      # {} when no test runs
+      matrix: ${{ steps.plan.outputs.matrix }}
+      # the commit to test: empty for the commit of the event
+      ref: ${{ steps.event.outputs.ref }}
+    steps:
+      # the test groups and the scripts that read them and the event, only
+      - name: Check out the test groups
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/test-groups.json
+            .github/scripts/test-groups.sh
+            .github/scripts/pull-request-event.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # a pull request stacked on another one gets the fast tier too: only QA and the build wait
+      # for it to be based on main
+      - name: Read the event
+        id: event
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OLD_BASE_SHA: ${{ github.event.changes.base.sha.from }}
+          NEW_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/pull-request-event.sh
+
+      - name: Choose the tier
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TIER: ${{ inputs.tier }}
+          REF_TYPE: ${{ github.ref_type }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          fast='{"runner": ["ubuntu-26.04"], "python-version": ["3.11", "3.14"]}'
+          full='{"runner": ["ubuntu-26.04", "ubuntu-26.04-arm"], "python-version": ["3.11", "3.12", "3.13", "3.14"]}'
+
+          # no answer counts as no queue: the full tier is the safe side
+          has_merge_queue() {
+            local rules
+            if ! rules=$(gh api "repos/$REPOSITORY/rules/branches/main?per_page=100"); then
+              echo "::warning::Could not read the rules of main: running the full tier"
+              return 1
+            fi
+            jq -e 'any(.[]; .type == "merge_queue")' <<< "$rules" > /dev/null
+          }
+
+          case "$EVENT_NAME" in
+            pull_request) tier=fast ;;
+            workflow_dispatch) tier=$DISPATCH_TIER ;;
+            push)
+              tier=full # a release tag
+              # The queue has tested the change. The fast tier still runs: it fills the caches of
+              # main, which the pull requests read, and publishes the results of main
+              if [ "$REF_TYPE" = branch ] && has_merge_queue; then
+                tier=fast
+              fi
+              ;;
+            *) tier=full ;; # merge_group, schedule
+          esac
+
+          case "$tier" in
+            fast) tier_matrix=$fast ;;
+            full) tier_matrix=$full ;;
+            *) echo "::error::Unknown tier: $tier"; exit 1 ;;
+          esac
+
+          # One job per test group of .github/test-groups.json, on each runner and Python of the
+          # tier, or on the ones that the group pins: see docs/developer-guide/testing.md. The
+          # script checks the file first; qa.yml plans its jobs with it too
+          matrix=$(TIER="$tier" TIER_MATRIX="$tier_matrix" OLDEST_PYTHON="3.11" \
+            NEWEST_PYTHON="3.14" bash .github/scripts/test-groups.sh tests)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Tier: $tier, matrix: $matrix" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  test:
+    name: Test (${{ matrix.label }})
+    needs: plan
+    if: ${{ needs.plan.outputs.matrix != '{}' }}
 
     strategy:
+      # a failing job doesn't cancel the others: `All tests` still fails, and every job
+      # reports whether its Python and platform pass
       fail-fast: false
-      matrix:
-        # block2 publishes wheels for Linux x86_64/aarch64 and macOS arm64, CPython <= 3.14
-        runner: [ubuntu-26.04, ubuntu-26.04-arm, macos-15]
-        python-version: ["3.12", "3.14"]
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
 
+    # a runner, or the labels of one (runs-on of the test group)
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    # 30, or timeout-minutes of the test group
+    timeout-minutes: ${{ matrix.timeout-minutes }}
+
+    permissions:
+      contents: read
+
     env:
-      # the upload below skips until the secret exists (and on forks, which get no secrets)
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      # the test group of the job: the system libraries action also installs the package lists
+      # of the group (.github/packages/apt-<group>.txt, brew-<group>.txt)
+      TEST_GROUP: ${{ matrix.test-group }}
 
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0  # hatch-vcs reads the tags
+      - name: Runner hardware info Linux
+        if: ${{ runner.os == 'linux' }}
+        run: |
+          lscpu | grep -E 'Model name|Socket|Thread|NUMA|CPU\(s\)'
 
-      - name: Set up the build environment
-        uses: ./.github/actions/setup
+          NTHREADS=$(nproc)
+
+          echo "NTHREADS: $NTHREADS"
+
+          echo "OMP_NUM_THREADS=$NTHREADS" >> "$GITHUB_ENV"
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          # the merge commit of a pull request whose base changed, the commit of the event otherwise
+          ref: ${{ needs.plan.outputs.ref }}
+          # grab the history of the PR, so setuptools-scm can compute the correct version number
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          # no cache in release runs (their ref is a tag): an entry poisoned by another
+          # run could end up in the release. zizmor can't tell that this expression
+          # disables it, hence the ignore
+          enable-cache: ${{ !startsWith(github.ref, 'refs/tags/') }}  # zizmor: ignore[cache-poisoning]
           python-version: ${{ matrix.python-version }}
 
-      - name: Install package
-        run: just build
-
-      - name: Run tests
-        run: just test-ci "${{ matrix.runner }}-${{ matrix.python-version }}"
-
-      - name: Upload test results to Codecov
-        if: ${{ !cancelled() && env.CODECOV_TOKEN != '' }}
-        uses: codecov/codecov-action@v7.1.1
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
         with:
-          token: ${{ env.CODECOV_TOKEN }}
-          files: pytest-${{ matrix.runner }}-${{ matrix.python-version }}.xml
-          report_type: test_results
-          disable_search: true
-          fail_ci_if_error: true
+          just-version: "1.59.0"
 
-  # A single check for the branch ruleset to require, whatever the matrix becomes.
-  tests:
-    name: All tests
-    if: always()
-    needs: package-tests
-    runs-on: ubuntu-slim
+      - name: Install the system libraries
+        uses: ./.github/actions/system-deps
+
+      # the arguments of the test group, which `plan` quoted for the shell
+      - name: Install package
+        env:
+          BUILD_ARGS: ${{ matrix.build-args }}
+        run: |
+          eval "build_args=($BUILD_ARGS)"
+          just build --locked --no-progress --no-default-groups "${build_args[@]}"
+
+      # uv tree takes neither --extra nor --no-sync: don't copy the arguments of `just build`
+      - name: Python environment information
+        env:
+          TREE_ARGS: ${{ matrix.tree-args }}
+        run: |
+          eval "tree_args=($TREE_ARGS)"
+          uv tree --no-default-groups "${tree_args[@]}"
+
+      - name: Get AEGISS version
+        run: |
+          uv run --no-sync python -c "import aegiss; print(aegiss.__version__)"
+
+      # `just test` by default, or the recipe of the group: pytest takes its arguments, and the
+      # JUnit report that the job publishes, from PYTEST_ADDOPTS, which other commands ignore
+      - name: Run tests
+        env:
+          RUN_ARGS: ${{ matrix.run }}
+          PYTEST_ADDOPTS: ${{ matrix.pytest-addopts }}
+        run: |
+          eval "run_args=($RUN_ARGS)"
+          just "${run_args[@]}"
+
+      - name: Upload Test Results as artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: test_results_${{ matrix.label }}
+          path: pytest-*.xml
+          retention-days: 1
+
+  publish-test-results:
+    name: "Publish Tests Results"
+    needs: [plan, test]
+    # a merge group's results go nowhere: the run of main publishes its own
+    if: ${{ !cancelled() && github.event_name != 'merge_group' && needs.test.result != 'skipped' }}
+    # the action runs in a Docker container, which the single-CPU runner can't start
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      checks: write
+
+      # only needed unless run with comment_mode: off
+      pull-requests: write
+
+      # only needed for private repository
+      contents: read
+
+      # only needed for private repository
+      issues: read
+
+      # OIDC: the Codecov upload
+      id-token: write
 
     steps:
-      - name: Report the matrix result
+
+      # the Codecov action asks for a checkout; the history is of no use to it. The publish
+      # action alone needs none (its README publishes from a job without one)
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # the merge commit of a pull request whose base changed, the commit of the event otherwise
+          ref: ${{ needs.plan.outputs.ref }}
+          persist-credentials: false
+
+      - name: Download Artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          merge-multiple: true
+
+      - name: Publish Test Results
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f  # v2.26.0
+        with:
+          files:
+            pytest-*.xml
+
+      # Codecov's test analytics: failures and flaky tests across runs. Uploaded here, once for
+      # the whole matrix, and not from the jobs `test`: `All tests` doesn't need this job, which
+      # doesn't log in to CodeArtifact. A failed upload only shows in its log. OIDC, as in qa.yml
+      - name: Upload the test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          use_oidc: true
+          files: pytest-*.xml
+          report_type: test_results
+          flags: python
+          disable_search: true
+          fail_ci_if_error: false
+
+  # The single check for the branch ruleset to require, whatever the matrix becomes:
+  # it passes when every job it needs passed or was skipped. It fails when `plan` fails.
+  all-tests:
+    # The run of an edit that doesn't change the base tests nothing, and names the job otherwise:
+    # its check doesn't stand for the tests of the commit, and the required `All tests` keeps the
+    # result of the last run. The job runs (with nothing to check) so that GitHub evaluates its
+    # name: a skipped job shows the expression
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'All tests (not run for this event)' || 'All tests' }}
+    # Skipped in a cancelled run, which a newer run superseded: it would report a failure. Not in
+    # the merge queue, where a skipped required check counts as passed: a group that someone
+    # cancels must fail, not merge
+    if: ${{ !cancelled() || github.event_name == 'merge_group' }}
+    needs: [plan, test]
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Report the result of the tests
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "package-tests: ${{ needs.package-tests.result }}"
-          case "${{ needs.package-tests.result }}" in
-            success|skipped) ;;
-            *) exit 1 ;;
-          esac
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

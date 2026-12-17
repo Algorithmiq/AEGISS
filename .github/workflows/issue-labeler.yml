@@ -4,6 +4,9 @@ on:
   issues:
     types: [opened, edited]
 
+# nothing by default: the job asks for the permissions it needs
+permissions: {}
+
 jobs:
   label:
     runs-on: ubuntu-26.04
@@ -11,7 +14,7 @@ jobs:
       issues: write
     steps:
       - name: Add labels based on issue content
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             const title = context.payload.issue.title.toLowerCase();
@@ -20,7 +23,7 @@ jobs:
 
             const rules = [
               { pattern: /\b(bug|error|exception|crash|broken|fail)\b/, label: 'bug' },
-              { pattern: /\b(feat(ure)?|enhance|improvement|request|add support)\b/, label: 'enhancement' },
+              { pattern: /\b(feat(ure)?|enhance|improvement|request|add support)\b/, label: 'request' },
               { pattern: /\b(perf(ormance)?|slow|speed|memory)\b/, label: 'performance' },
               { pattern: /\b(doc(s|umentation)?|readme|example|tutorial)\b/, label: 'documentation' },
             ];

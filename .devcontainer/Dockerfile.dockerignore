@@ -1,0 +1,5 @@
+# The build context of the DevContainer is the repository (devcontainer.json): send Docker only
+# what the Dockerfile copies, the package lists and the script that installs them
+*
+!.github/packages/
+!.github/scripts/system-packages.sh

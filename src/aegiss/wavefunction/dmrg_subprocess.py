@@ -18,7 +18,8 @@
 # program: it writes an FCIDUMP and an input file, runs `block2main`, and reads the output
 # files back. Never import `block2`/`pyblock2` or link against them, here or anywhere else:
 # that would make AEGISS and block2 one combined program under the GPL
-# (https://www.gnu.org/licenses/gpl-faq.html#MereAggregation). .grant.yaml relies on this.
+# (https://www.gnu.org/licenses/gpl-faq.html#MereAggregation).
+# .github/license-exceptions.yml relies on this.
 
 from __future__ import annotations
 

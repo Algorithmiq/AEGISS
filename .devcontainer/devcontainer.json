@@ -1,7 +1,16 @@
 {
   "name": "AEGISS development environment",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+    // the repository, for the package lists of .github/packages: Dockerfile.dockerignore keeps
+    // everything else out of the build
+    "context": ".."
+  },
+  "features": {
+  	// install the GitHub CLI and the gh-stack extension for stacked PRs
+  	"ghcr.io/devcontainers/features/github-cli:1": {
+  		"extensions": "github/gh-stack"
+  	}
   },
   "remoteUser": "vscode",
   "customizations": {
@@ -9,8 +18,10 @@
       "settings": {
         "python.defaultInterpreterPath": "${containerEnv:UV_PROJECT_ENVIRONMENT}/bin/python",
         "python.terminal.activateEnvInCurrentTerminal": true,
+        // ty provides the language features, not Pylance (see .vscode/settings.json)
         "python.languageServer": "None",
         "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.shellIntegration.enabled": false,
         "terminal.integrated.profiles.linux": {
           "zsh": {
             "path": "/bin/zsh"
@@ -18,10 +29,12 @@
         }
       },
       "extensions": [
+        "MS-vsliveshare.vsliveshare",
         "astral-sh.ty",
         "charliermarsh.ruff",
         "ms-python.python",
         "ms-toolsai.jupyter",
+        "mutantdino.resourcemonitor",
         "njpwerner.autodocstring",
         "streetsidesoftware.code-spell-checker",
         "streetsidesoftware.code-spell-checker-scientific-terms",

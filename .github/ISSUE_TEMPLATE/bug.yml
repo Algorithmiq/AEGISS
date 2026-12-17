@@ -1,0 +1,46 @@
+name: Bug
+description: Something does not work as intended
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: |
+        The steps, or a minimal script, with the molecule (geometry or `.xyz`), basis set,
+        charge/spin, and the configuration objects (`EntropyConfig`, `ProjectionConfig`,
+        `DMRGConfig`, `OutputConfig`) you used.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and traceback
+      description: |
+        Full traceback, plus AEGISS log output. Re-running with
+        `configure_logging(level=logging.DEBUG)` gives per-orbital detail.
+      render: shell
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions and environment
+      description: |
+        Operating system, Python version, the versions of AEGISS, PySCF and block2
+        (`uv pip show aegiss pyscf block2`), and the AEGISS variables you set
+        (`OMP_NUM_THREADS`, `SCRATCH_DIR`, `MEM`, `PYSCF_MAX_MEMORY`, `AEGISS_ORB_BASE`).
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: Your estimate. Whoever triages the issue sets the label `critical`, `high`, `medium` or `low`.
+      options:
+        - Critical - down, wrong results returned or data exposed
+        - High - key feature broken, no workaround
+        - Medium - a workaround exists
+        - Low - minor issue

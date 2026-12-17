@@ -1,4 +1,4 @@
-# Link check of the built site (`just check-doc-links`, and lychee-action in docs.yml).
+# Link check of the built site (`just check-doc-links`, and lychee-action in docpages.yml).
 fallback_extensions = ["html"]
 no_progress = true
 max_retries = 2
@@ -11,6 +11,8 @@ exclude = [
   "^http://(localhost|127\\.0\\.0\\.1)",
   # the repository is internal until the release; remove once it is public
   "^https://github\\.com/Algorithmiq/AEGISS",
+  # the project template is an internal repository: GitHub answers 404 without access
+  "^https://github\\.com/Algorithmiq/muoturi",
   # canonical/og self-links point at the deployed site, not this build; internal links are checked as files
   "^https://algorithmiq\\.github\\.io/AEGISS",
   # the notebooks link to each other relatively, which works in Jupyter and on GitHub but

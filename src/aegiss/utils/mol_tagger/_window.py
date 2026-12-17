@@ -80,7 +80,7 @@ class _RightClickPickFilter(QObject):
             dy = int(event.y()) - self._press[1]
             self._press = None
             if dx * dx + dy * dy <= DRAG_THRESHOLD_SQ:
-                self._win._pick_at_qt(int(event.x()), int(event.y()))  # noqa: SLF001
+                self._win._pick_at_qt(int(event.x()), int(event.y()))
         return False  # let Qt and VTK handle the event normally
 
 
@@ -93,7 +93,7 @@ class _ViewportResizeFilter(QObject):
 
     def eventFilter(self, _obj: Any, event: Any) -> bool:  # noqa: N802
         if event.type() == QEvent.Resize:
-            self._win._position_view_overlay()  # noqa: SLF001
+            self._win._position_view_overlay()
         return False
 
 
@@ -585,7 +585,8 @@ class MolViewWindow(QMainWindow):
                 "Selected atoms are collinear; cannot define a plane."
             )
             return
-        self._pos_history.append(self.pos.copy())
+        # ty also sees the method QWidget.pos here, which the coordinates array replaces
+        self._pos_history.append(self.pos.copy())  # ty: ignore[missing-union-attribute]
         self.pos = new_pos
         self._renderer.pos = new_pos
         self._renderer.render_all(self.selected)

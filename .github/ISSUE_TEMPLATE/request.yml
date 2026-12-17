@@ -1,0 +1,32 @@
+name: Request
+description: A feature or help that a user, a partner or a researcher asks for
+labels: ["request"]
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: What do you need?
+      description: The problem you want solved, and who it affects. Leave the solution to the discussion.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Active space selection (entropy screening / AO projection)
+        - Initial guess and SCF
+        - Wavefunction and DMRG
+        - Orbital localization and natural orbitals
+        - MolTagger interactive viewer
+        - Plotting and orbital visualization
+        - Configuration and CLI
+        - Documentation and tutorials
+        - Other
+  - type: textarea
+    id: references
+    attributes:
+      label: References (optional)
+      description: |
+        Papers, DOIs or reference implementations, if the request concerns a
+        quantum-chemistry method or selection criterion.

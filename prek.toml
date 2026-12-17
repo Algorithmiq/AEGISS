@@ -1,52 +1,168 @@
 default_language_version.python = "python3"
+
 default_stages = ["pre-commit", "pre-push"]
 
+# The release bot writes CHANGELOG.md from the descriptions of the pull requests, code blocks
+# of the migration notes included. No hook checks it: a hook that rewrites or rejects text
+# that nobody formats would fail the bot's pull requests, and stop the release.
+exclude = "^CHANGELOG\\.md$"
+
+# `prek install` sets up these git hooks: the commit-msg one checks the commit message
+default_install_hook_types = ["pre-commit", "commit-msg"]
+
+# prek implements these hooks natively: no clone, no environment
 [[repos]]
 repo = "builtin"
 hooks = [
     { id = "check-added-large-files", args = ["--maxkb=2048"] },
     { id = "check-case-conflict" },
+    { id = "check-executables-have-shebangs" },
+    { id = "check-illegal-windows-names" },
+    # JSON with comments, read by VS Code, the DevContainer CLI and cspell (`types`:
+    # they are tagged `json`, and the hook only takes `jsonc` files by default)
+    { id = "check-jsonc", types = ["json"], files = "(^|/)(devcontainer|settings|extensions|launch|cspell)\\.json$", args = ["--allow-trailing-commas"] },
+    # every other JSON file, notebooks included
+    { id = "check-json", exclude = "(^|/)(devcontainer|settings|extensions|launch|cspell)\\.json$" },
     { id = "check-merge-conflict" },
+    { id = "check-shebang-scripts-are-executable" },
     { id = "check-symlinks" },
     { id = "check-toml" },
-    # --unsafe: mkdocs.yml uses a !!python/name tag (mermaid superfences)
-    { id = "check-yaml", args = ["--allow-multiple-documents", "--unsafe"] },
+    # links to a line of a file on GitHub must name a commit, not a branch that moves
+    { id = "check-vcs-permalinks" },
+    # check the syntax only: mkdocs.yml has custom tags (!ENV)
+    { id = "check-yaml", args = ["--unsafe"] },
     { id = "destroyed-symlinks" },
-    { id = "end-of-file-fixer", exclude = "\\.(json)$" },
+    # keep it next to gitleaks: it also stops a key that is cut off (no `-----END` line),
+    # which gitleaks doesn't see
+    { id = "detect-private-key" },
+    { id = "end-of-file-fixer" },
+    { id = "fix-byte-order-marker" },
     { id = "mixed-line-ending" },
     # main and release/X.Y only change through PRs; release branches only through bot PRs
     { id = "no-commit-to-branch", args = ["--pattern", "[^a-zA-Z0-9_/-]", "--pattern", "release/"] },
     { id = "trailing-whitespace" },
 ]
 
+# not implemented by prek's builtin repository
 [[repos]]
 repo = "https://github.com/pre-commit/pre-commit-hooks"
 rev = "v6.0.0"
 hooks = [
     { id = "debug-statements" },
-    { id = "name-tests-test", args = ["--pytest-test-first"] },
+    # the AWS secrets of the local configuration (~/.aws), if any, must not be committed,
+    # wherever they are, notebooks included (gitleaks doesn't see through their JSON)
+    { id = "detect-aws-credentials", args = ["--allow-missing-credentials"] },
     { id = "forbid-submodules" },
+    # test modules are named test_*.py. The hook passes conftest.py and __init__.py; the
+    # helper modules that tests and fixtures share start with an underscore (tests/_cases.py)
+    { id = "name-tests-test", args = ["--pytest-test-first"], exclude = "(^|/)_[^/]*\\.py$" },
 ]
+
+# Commit messages follow Conventional Commits, with the types that the release-tools pull
+# request check accepts, so that the commit that a squash merge makes from a pull request
+# title passes the same rules. Without `--strict`, `fixup!`, `squash!` and merge commits pass.
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.5.0"
+hooks = [
+    { id = "conventional-pre-commit", stages = ["commit-msg"], args = ["feat", "fix", "deprecate", "perf", "docs", "refactor", "test", "build", "ci", "chore", "style"] },
+]
+
+# Secrets: gitleaks, with the default rules plus the ones of .gitleaks.toml. The hook is
+# built from source, with Go: prek downloads the toolchain if there is none, so the first
+# run (`prek install --prepare-hooks`) takes about a minute, the next ones don't.
+# It scans what is staged, so `prek run --all-files` finds nothing: the `lint` workflow scans
+# the commits of the pull request with this same version (`prek exec gitleaks`), which is
+# why the version is set here only.
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "v8.30.1"
+hooks = [{ id = "gitleaks", stages = ["pre-commit"] }]
+
+# The documentation shows the notebooks as they are committed, without running them: keep
+# their outputs, and strip only the metadata
+[[repos]]
+repo = "https://github.com/kynan/nbstripout"
+rev = "0.9.2"
+hooks = [{ id = "nbstripout", files = "^docs/", args = ["--keep-output", "--keep-count", "--keep-id"] }]
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
 rev = "v0.17.6"
 hooks = [
-    # Only the tutorial notebooks are exempt; docs/scripts/ is linted like any source.
-    { id = "ruff-check", exclude = "^docs/tutorials/" },
-    { id = "ruff-format", exclude = "^docs/tutorials/", args = ["--check"] },
+    # only the tutorial notebooks are exempt: docs/scripts/ is linted like any source
+    { id = "ruff-check", exclude = "^docs/tutorials/", args = ["--fix"] },
+    { id = "ruff-format", exclude = "^docs/tutorials/" },
 ]
 
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
-rev = "v0.0.97"
-hooks = [{ id = "ty" }]
+# ty version: the same as in pyproject.toml.
+rev = "v1.0.0"
+# The hook runs `uv check`, which syncs the environment first: a rebuild of the extension in a
+# commit hook, or a new .venv from another Python. --no-sync checks the environment as it is,
+# like `just typecheck`: run `just build` after changing the dependencies.
+hooks = [{ id = "ty", args = ["--no-sync"] }]
+
+# copier update renders the supported Pythons from the answers of .copier-answers.yml: in
+# requires-python, the test matrices, the Nix shell and the docs. A requires-python changed by
+# hand leaves the others behind, and the update keeps it: change the answers instead (the hook
+# prints the command). Runs on every commit: it reads two small files, with no dependencies.
+# The script reads pyproject.toml with tomllib: Python 3.11 or later.
+[[repos]]
+repo = "local"
+hooks = [
+    { id = "requires-python-answers", name = "requires-python matches the template answers", entry = "python .github/scripts/check_requires_python.py", language = "python", language_version = ">=3.11", always_run = true, pass_filenames = false },
+]
 
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
-rev = "0.13.1"
+# uv version.
+rev = "0.13.10"
 hooks = [{ id = "uv-lock" }]
 
+[[repos]]
+repo = "https://github.com/python-jsonschema/check-jsonschema"
+# >= 0.38 for the OIDC options of the registries in dependabot.yml
+rev = "0.40.0"
+hooks = [
+    { id = "check-dependabot" },
+    { id = "check-github-workflows" },
+    { id = "check-github-actions" },
+    { id = "check-github-issue-forms" },
+]
+
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "v1.33.1"
+hooks = [
+    # the workflows and local actions only, and findings of medium severity or above
+    { id = "zizmor", files = "^\\.github/(workflows/[^/]+|actions/.+/action)\\.ya?ml$", args = ["--no-progress", "--min-severity=medium"] },
+]
+
+[[repos]]
+repo = "https://github.com/abravalheri/validate-pyproject"
+rev = "v0.27"
+hooks = [
+    # the schemas of the [tool.*] tables that validate-pyproject doesn't know itself
+    { id = "validate-pyproject", additional_dependencies = ["validate-pyproject-schema-store[all]"] },
+]
+
+[[repos]]
+repo = "https://github.com/shellcheck-py/shellcheck-py"
+rev = "v0.11.0.1-1"
+hooks = [{ id = "shellcheck", args = ["--severity=warning"] }]
+
+[[repos]]
+repo = "https://github.com/Mateusz-Grzelinski/actionlint-py"
+rev = "v1.7.12.25"
+hooks = [
+    # actionlint runs shellcheck on the run: blocks when it finds it in the environment.
+    # Keep the version in line with the shellcheck hook above.
+    { id = "actionlint", additional_dependencies = ["shellcheck-py==0.11.0.1"] },
+]
+
+# AEGISS's own: the Apache-2.0 header of every Python file
 [[repos]]
 repo = "https://github.com/Lucas-C/pre-commit-hooks"
 rev = "v1.5.6"
@@ -54,25 +170,4 @@ hooks = [
     { id = "insert-license", name = "check Python license header", types = ["python"], args = [
         "--license-filepath", ".github/license-header.txt", "--comment-style", "#",
     ] },
-]
-
-[[repos]]
-repo = "local"
-hooks = [
-    { id = "check-workflow-commands", name = "check workflows call recipes", language = "python", entry = "python tools/check-workflow-commands.py", files = "^\\.github/workflows/.*\\.ya?ml$", pass_filenames = true, additional_dependencies = ["PyYAML"] },
-]
-
-[[repos]]
-repo = "local"
-hooks = [
-    { id = "pin-actions-exactly", name = "pin actions to exact tags (vX.Y.Z)", language = "pygrep", entry = "uses:\\s*[^\\s@]+@v[0-9]+(\\.[0-9]+)?\\s*$", files = "^\\.github/(workflows|actions)/.*\\.ya?ml$" },
-]
-
-[[repos]]
-repo = "https://github.com/python-jsonschema/check-jsonschema"
-rev = "0.38.2"
-hooks = [
-    { id = "check-dependabot" },
-    { id = "check-github-workflows" },
-    { id = "check-github-actions" },
 ]
