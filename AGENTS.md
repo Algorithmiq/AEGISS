@@ -24,7 +24,9 @@ the reason.
 - Style is what ruff enforces with the configuration in `pyproject.toml`; don't restate or
   override it. Among others, every module starts with `from __future__ import annotations`, and
   imports go at the top of the module.
-- Log with `structlog` instead of `print`.
+- Log with the standard library, `logger = logging.getLogger(__name__)` in each module, instead of
+  `print` or `structlog.get_logger()`: the application that imports AEGISS then decides where the
+  logs go. Only `configure_logging` (`utils/logging.py`) uses `structlog`, to format the lines.
 - The API reference under `docs/api/` is generated from the docstrings by `mkdocstrings`, so they
   must be accurate.
 - Use snake case for variables and functions, camel case for classes.
