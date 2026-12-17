@@ -1928,7 +1928,7 @@ that the bot puts on <code>main</code> after each <code>X.Y.0</code>, which publ
    creates a <em>draft</em> GitHub release with the distributions and the SBOM attached. With
    immutable releases, files can only be attached while the release is a draft.</li>
 <li><strong><code>upload_pypi</code></strong> attests the build provenance of the distributions and uploads them to
-   PyPI with trusted publishing, in the <code>release</code> environment. PyPI also gets attestations of
+   PyPI with trusted publishing, in the <code>pypi</code> environment. PyPI also gets attestations of
    the files (PEP 740). To check where a wheel or sdist comes from:
    <code>gh attestation verify &lt;file&gt; --owner Algorithmiq</code>.</li>
 <li><strong><code>publish_release</code></strong> publishes the GitHub release, which locks the tag and the files.</li>
@@ -1937,7 +1937,7 @@ that the bot puts on <code>main</code> after each <code>X.Y.0</code>, which publ
 already has. A re-run uses the workflow files of the tag, so a mistake in the
 workflows themselves is fixed on <code>main</code> and ships with the next release. A published
 release never changes: replace a broken one with a patch release.</p>
-<p>The <code>release</code> environment only runs for <code>v*</code> tags, which only the release bot creates, and
+<p>The <code>pypi</code> environment only runs for <code>v*</code> tags, which only the release bot creates, and
 has no required reviewers. Its settings are in the repository settings, under
 <strong>Environments</strong>: add required reviewers there to make each upload wait for an approval.</p>
 <h2 id="publishing-to-pypi">Publishing to PyPI</h2>
@@ -1950,11 +1950,10 @@ up):</p>
 <li>On PyPI, add a trusted publisher to the project, or a
    <a href="https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/">pending publisher</a> if the project doesn't exist on PyPI yet: owner
    <code>Algorithmiq</code>, repository <code>AEGISS</code>, workflow <code>deploy.yml</code>, environment
-   <code>release</code>. The name of the project on PyPI is <code>aegiss</code>, the name of
+   <code>pypi</code>. The name of the project on PyPI is <code>aegiss</code>, the name of
    <code>pyproject.toml</code>.</li>
-<li>Check that the <code>release</code> environment only allows <code>v*</code> tags (repository settings,
-   <strong>Environments</strong>): the setup of release-tools does it. Anyone who can run a workflow in it
-   can publish.</li>
+<li>Check that the <code>pypi</code> environment only allows <code>v*</code> tags (repository settings,
+   <strong>Environments</strong>). Anyone who can run a workflow in it can publish.</li>
 </ol>
 <h2 id="the-baseline">The baseline</h2>
 <p>The release workflow counts versions from the newest final tag, and the changelog starts
