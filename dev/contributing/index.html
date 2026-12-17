@@ -1047,6 +1047,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#company-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Company template
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#releases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1148,6 +1159,314 @@
     
   
     Documenting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/commits-and-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commits and Labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Managing Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/sbom-and-licenses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBOM and License Check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/dependency-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependency Scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning for Secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning Scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/nix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nix Development Shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/sonarcloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarCloud
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/coding-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Copilot Coding Agent
   
 
     
@@ -1494,6 +1813,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#company-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Company template
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#releases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1548,14 +1878,14 @@ before opening a pull request.</p>
 recipes.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Algorithmiq/AEGISS.git
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>AEGISS
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>just<span class="w"> </span>build<span class="w"> </span>--all-groups<span class="w"> </span>--all-extras<span class="w">   </span><span class="c1"># every dependency group and the viz extra</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uv<span class="w"> </span>run<span class="w"> </span>prek<span class="w"> </span>install<span class="w">                    </span><span class="c1"># git hooks: ruff, ty and the repository checks</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>just<span class="w"> </span>build<span class="w"> </span>--all-extras<span class="w">   </span><span class="c1"># every dependency group and the viz extra</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uv<span class="w"> </span>run<span class="w"> </span>prek<span class="w"> </span>install<span class="w">       </span><span class="c1"># git hooks: ruff, ty, secrets, commit messages and the repository checks</span>
 </code></pre></div>
-<p>In VS Code or GitHub Codespaces, the devcontainer in <code>.devcontainer/</code> (Ubuntu with uv,
-just and OpenMPI) runs the two commands above when it starts. The MolTagger GUI needs a
+<p>In VS Code or GitHub Codespaces, the devcontainer in <code>.devcontainer/</code> (Ubuntu with uv
+and just) runs the two commands above when it starts. The MolTagger GUI needs a
 display, so it does not run inside the container.</p>
 <p>On Nix, <code>nix develop</code> (or <a href="https://direnv.net">direnv</a> with the tracked <code>.envrc</code>) gives a
-shell with uv, just, lychee and OpenMPI; run the same commands inside it.</p>
+shell with uv, just and lychee; run the same commands inside it.</p>
 <h2 id="day-to-day">Day to day</h2>
 <table>
 <thead>
@@ -1596,14 +1926,6 @@ shell with uv, just, lychee and OpenMPI; run the same commands inside it.</p>
 <tr>
 <td><code>just example</code></td>
 <td>run the scripts in <code>examples/</code></td>
-</tr>
-<tr>
-<td><code>just sbom</code></td>
-<td>write CycloneDX SBOMs of the runtime dependencies to <code>sbom/</code></td>
-</tr>
-<tr>
-<td><code>just sbom-check</code></td>
-<td>check them against the license policy in <code>.grant.yaml</code> (needs <a href="https://oss.anchore.com/docs/installation/grant/">grant</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -1675,9 +1997,10 @@ running the recipe it ran.</p>
   the PRs ahead of it, so there is no need to update the branch from <code>main</code> by hand.</li>
 <li>Fill in the PR template. Changes to the API or to user-facing behaviour come with
   tests and with the matching documentation update.</li>
-<li>A new or changed runtime dependency must pass the license policy in <code>.grant.yaml</code>,
-  which the SBOM workflow checks on every PR that touches the dependencies. Record an
-  accepted exception in <code>ignore-packages</code> together with the reason it passes.</li>
+<li>A new or changed runtime dependency must pass the license policy, which the Licenses
+  workflow checks on every PR that touches the dependencies. Record an accepted exception
+  in <code>.github/license-exceptions.yml</code> together with the reason it passes: see
+  <a href="../developer-guide/sbom-and-licenses/">SBOM and license check</a>.</li>
 <li>AEGISS is released under the Apache License 2.0. Every Python file starts with the
   licence header in <code>.github/license-header.txt</code>; the <code>insert-license</code> git hook adds it
   to new files.</li>
@@ -1695,6 +2018,12 @@ running the recipe it ran.</p>
 </ol>
 <p>Names starting with <code>_</code> and anything documented as experimental can change without a
 deprecation.</p>
+<h2 id="company-template">Company template</h2>
+<p>The repository follows <a href="https://github.com/Algorithmiq/muoturi">muoturi</a>, Algorithmiq's project
+template. <code>.copier-answers.yml</code> records its version and our answers; never edit it by hand.
+To move to a newer version, run <code>uvx copier update --trust --skip-tasks</code> on a clean branch,
+resolve the conflicts in favour of the differences described in <code>AGENTS.md</code>, and read the
+migration notes in its changelog.</p>
 <h2 id="releases">Releases</h2>
 <p>AEGISS follows <a href="https://semver.org">semantic versioning</a>. Patch releases only fix bugs;
 before 1.0, a minor release may break existing code, and the changelog lists every
@@ -1721,7 +2050,7 @@ bookkeeping:</p>
    trusted publishing with build-provenance attestations, and publishes the GitHub
    release, which makes it immutable. The bot then copies <code>CHANGELOG.md</code> back to <code>main</code>.
    If the release's docs version is missing from the site, run
-   <code>gh workflow run docs.yml --ref vX.Y.Z</code>.</li>
+   <code>gh workflow run docpages.yml --ref vX.Y.Z</code>.</li>
 <li><strong>Patch.</strong> After <code>X.Y.0</code>, the first backport opens the release PR for <code>X.Y.1</code>; merge
    it when the fixes should ship. Patch releases have no pre-releases. The bot suggests
    the <code>backport</code> label on merged fixes that lack it.</li>
@@ -1734,15 +2063,14 @@ marks where this process was adopted.</p>
 minor version (<code>0.3.0.devN</code> while <code>release/0.2</code> is open), those on <code>release/X.Y</code> the next
 patch or pre-release.</p>
 <p>The documentation site has one version per minor release, the newest of them under
-<code>latest</code>, and <code>dev</code> for <code>main</code>. <code>docs.yml</code> updates <code>dev</code> on every push to <code>main</code> and the
+<code>latest</code>, and <code>dev</code> for <code>main</code>. <code>docpages.yml</code> updates <code>dev</code> on every push to <code>main</code> and the
 release's version when it is tagged.</p>
 <p>A published release never changes: a broken one is yanked on PyPI and replaced by a new
 patch release. Check a release and its files with <code>gh release verify vX.Y.Z</code> and
 <code>gh attestation verify &lt;file&gt; --repo Algorithmiq/AEGISS</code>.</p>
 <h2 id="dependency-updates">Dependency updates</h2>
-<p>Dependabot opens weekly grouped updates for the Python dependencies and the GitHub
-Actions; ruff and ty are bumped monthly by <code>update-tools.yml</code>, together with their
-prek hooks. Their pull requests link the release notes and list what changed; when a hook
+<p>Dependabot opens grouped updates for the Python dependencies twice a month and for the GitHub
+Actions, the devcontainer and the Nix flake monthly; ruff, ty and the other prek hooks are bumped monthly by <code>update-tools.yml</code>. Their pull requests link the release notes and list what changed; when a hook
 fails with the new release, the pull request is a draft whose description lists the
 failing hooks with their output and links to the log of the run. <code>block2</code> is never bumped
 automatically, since DMRG results depend on its version.</p>
@@ -1855,112 +2183,5 @@ automatically, since DMRG results depend on its version.</p>
         <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
-  <script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
-/* Shared by full pages and Material's instant navigation. */
-(() => {
-  const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);
-  if (window.mkdocsJupyterMathJax) return;
-
-  let loading;
-  let queue = Promise.resolve();
-  let previous = [];
-
-  const ready = async () => {
-    if (!loading) {
-      loading = (async () => {
-        let math = window.MathJax;
-        if (!math?.typesetPromise) {
-          const url = new URL(config.url, document.baseURI).href;
-          const existing = Array.from(document.scripts).find(script =>
-            script.src && (script.src === url || script.id === 'MathJax-script' ||
-              (/mathjax/i.test(script.src) &&
-               /\/(?:MathJax|latest|(?:tex|mml)(?:-mml)?-(?:chtml|svg))\.js(?:[?#]|$)/i.test(script.src))));
-          if (existing) {
-            if (!math?.startup?.promise) {
-              await new Promise((resolve, reject) => {
-                existing.addEventListener('load', resolve, { once: true });
-                existing.addEventListener('error', reject, { once: true });
-              });
-            }
-          } else {
-            // Keep site macros, delimiters and startup hooks when supplied.
-            const options = math || {};
-            window.MathJax = {
-              ...options,
-              loader: {
-                ...options.loader,
-                load: Array.from(new Set(['ui/safe', ...(options.loader?.load || [])]))
-              },
-              startup: { typeset: false, ...options.startup },
-              tex: {
-                tags: 'ams',
-                useLabelIds: true,
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']],
-                processEscapes: true,
-                processEnvironments: true,
-                ...options.tex
-              }
-            };
-            await new Promise((resolve, reject) => {
-              const script = document.createElement('script');
-              script.src = config.url;
-              script.id = 'MathJax-script';
-              script.async = true;
-              script.onload = resolve;
-              script.onerror = reject;
-              document.head.appendChild(script);
-            });
-          }
-        }
-        math = window.MathJax;
-        await math.startup.promise;
-        return math;
-      })();
-    }
-    const math = await loading;
-    // A site owner can extend the v3 queue again on each navigation.
-    await math.startup.promise;
-    return math;
-  };
-
-  const unrendered = node => {
-    if (node.matches('mjx-container')) return [];
-    if (!node.querySelector('mjx-container')) return [node];
-    // In v3, scanning generated assistive MathML again produces nested output.
-    return Array.from(node.children).flatMap(unrendered);
-  };
-
-  const refresh = () => {
-    // A separate chain also serializes v3, without changing v4's startup promise.
-    queue = queue.then(async () => {
-      const notebooks = Array.from(document.querySelectorAll('.jupyter-wrapper'));
-      if (!notebooks.length && !previous.length) return;
-      if (notebooks.length === previous.length &&
-          notebooks.every((node, index) => node === previous[index])) return;
-      const math = await ready();
-      if (previous.length) {
-        math.typesetClear(previous);
-        math.texReset();
-      }
-      previous = notebooks.filter(node => node.isConnected);
-      const pending = previous.flatMap(unrendered);
-      if (pending.length) await math.typesetPromise(pending);
-    }).catch(error => console.error('mkdocs-jupyter: MathJax rendering failed', error));
-    return queue;
-  };
-
-  window.mkdocsJupyterMathJax = { refresh };
-  const start = () => {
-    if (typeof document$ !== 'undefined') document$.subscribe(refresh);
-    else refresh();
-  };
-  // Theme bundles and user-provided MathJax scripts can follow notebook content.
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start, { once: true });
-  } else start();
-})();
-
-</script>
-</body>
+  </body>
 </html>

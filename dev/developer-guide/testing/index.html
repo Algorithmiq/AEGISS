@@ -1,0 +1,2552 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Atomic Orbital and Entropy based Guided Inference for Space Selection">
+      
+      
+      
+        <link rel="canonical" href="https://algorithmiq.github.io/AEGISS/dev/developer-guide/testing/">
+      
+      
+        <link rel="prev" href="../../documenting/">
+      
+      
+        <link rel="next" href="../commits-and-labels/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Writing Tests - AEGISS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#writing-tests" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="AEGISS" class="md-header__button md-logo" aria-label="AEGISS" data-md-component="logo">
+      
+  <img src="../../assets/images/aegiss-logo-darkmode.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AEGISS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Writing Tests
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="To the Dark-side"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="To the Dark-side" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Algorithmiq/AEGISS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Algorithmiq/AEGISS
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../orbital_indexing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Orbital Index Base
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../parameters/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Choosing Parameters
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorials/" class="md-tabs__link">
+          
+  
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../uhf/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  UHF References
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../moltagger/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  MolTagger
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../citing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Citing AEGISS
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../contributing/" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="AEGISS" class="md-nav__button md-logo" aria-label="AEGISS" data-md-component="logo">
+      
+  <img src="../../assets/images/aegiss-logo-darkmode.svg" alt="logo">
+
+    </a>
+    AEGISS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Algorithmiq/AEGISS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Algorithmiq/AEGISS
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orbital_indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orbital Index Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing Parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/01_scf_and_localization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 1 — SCF and Orbital Localization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/02_dmrg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 2 — DMRG and Single-Orbital Entropies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/03_ao_projection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 3 — AO Projection and Chemical Character Screening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/04_aegiss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 4 — Complete AEGISS Workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/05_unrestricted/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial 5 — Unrestricted (UHF) references
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../uhf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UHF References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../moltagger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MolTagger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../citing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing AEGISS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../documenting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documenting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Tests
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#general-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        General rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-tiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test tiers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Test tiers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-runs-on-a-pull-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What runs on a pull request
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technical-aspects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technical aspects
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technical aspects">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#naming-convention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Naming convention
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simple-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Simple tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-pytest-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The pytest command line
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#marking-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marking tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests-that-need-mpi-or-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests that need MPI or a GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reusing-data-with-test-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusing data with test fixtures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-to-use-logging-with-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to use logging with tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commits-and-labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commits and Labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Managing Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sbom-and-licenses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBOM and License Check
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dependency-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependency Scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning for Secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning Scheme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nix Development Shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sonarcloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarCloud
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coding-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Copilot Coding Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/active_space/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Active Space
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/initial_guess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Initial Guess
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/wavefunction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wavefunction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/localization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Localization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#general-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        General rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-tiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test tiers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Test tiers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-runs-on-a-pull-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What runs on a pull request
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technical-aspects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technical aspects
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technical aspects">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#naming-convention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Naming convention
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simple-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Simple tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-pytest-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The pytest command line
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#marking-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marking tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests-that-need-mpi-or-a-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests that need MPI or a GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reusing-data-with-test-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusing data with test fixtures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-to-use-logging-with-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to use logging with tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="writing-tests">Writing Tests</h1>
+<p>Unit tests are an important part of writing software. Their usefulness comes in many ways:</p>
+<ul>
+<li>it allows you to make quick verification of the changes applied</li>
+<li>it makes sure that the code you are using is correct</li>
+<li>it speeds up refactoring and optimization of the code</li>
+</ul>
+<p>Therefore it is important to have many tests, which helps identifying potential issues.</p>
+<p>Run the tests with <code>just test</code>. Extra arguments go to <code>pytest</code>: <code>just test -m "not slow"</code>,
+<code>just test tests/test_package.py -x</code>. <code>just --list</code> shows the other recipes. Every recipe that
+runs pytest passes it the variable <code>pytest_report</code> of the <code>justfile</code>:
+<code>-r aR --durations=50 --durations-min=5.0</code>, the summary of the tests that didn't pass, and the
+slowest tests above 5 seconds.</p>
+<p>Below we present some technical aspects of testing. The list is by no means
+complete and if you're interested, please check the <a href="https://docs.pytest.org">pytest documentation</a>.</p>
+<h2 id="general-rules">General rules</h2>
+<p>There are several simple rules that should be followed in order for unit testing to serve its purpose:</p>
+<ol>
+<li>Unit tests should test single functionality in a meaningful way,</li>
+<li>All public methods should have their own tests,</li>
+<li>All lines should be tested by at least one test (<a href="https://en.wikipedia.org/wiki/Code_coverage">code coverage</a>), and</li>
+<li>Tests should be as fast as possible (yet meaningful)</li>
+</ol>
+<p>The last point is particularly important as all tests are performed on the
+continuous integration (CI) service, on which we have large, yet limited number
+of computational resources available.</p>
+<p>Furthermore, having too many slow tests prohibits effective refactoring and
+optimization.
+On the other hand, speed is not the main factor: if you see that increasing time
+is essential for making good tests, feel free to write such a test (but mark it
+as slow as explained below).
+In any case, a single test should not take more than a few seconds. Ideally one
+test case should run in a fraction of a second.</p>
+<h2 id="test-tiers">Test tiers</h2>
+<p><code>test.yml</code> runs the tests in two tiers: a fast one on pull requests, and the full matrix before a change reaches <code>main</code>.</p>
+<ul>
+<li><strong>fast</strong>: Python 3.11 and 3.14 (the oldest and the newest supported), on Linux x86_64;</li>
+<li><strong>full</strong>: every supported Python (3.11 to 3.14) on Linux x86_64 and aarch64, plus the oldest and the newest on macOS arm64 (the test group <code>macos</code> of <code>.github/test-groups.json</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pull request</td>
+<td>fast</td>
+</tr>
+<tr>
+<td>Merge queue, release tag</td>
+<td>full</td>
+</tr>
+<tr>
+<td>By hand</td>
+<td>the input <code>tier</code>, <code>full</code> by default</td>
+</tr>
+<tr>
+<td>Push to <code>main</code></td>
+<td>fast with a merge queue, else full</td>
+</tr>
+</tbody>
+</table>
+<p>The merge queue runs the full tier on top of <code>main</code> before it merges a pull request, so a pull request needs only the fast tier.
+After the merge, <code>main</code> runs the fast tier: it fills the caches that the pull requests read, and publishes its results.
+Without a merge queue rule on <code>main</code>, or when GitHub doesn't answer, a push to <code>main</code> runs the full tier: the queue is the rule "Require merge queue" of the repository's rulesets.</p>
+<p>To run the full tier on a branch, use <strong>Actions → Test AEGISS → Run workflow</strong>, or:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>test.yml<span class="w"> </span>--ref<span class="w"> </span>my-branch<span class="w"> </span>-f<span class="w"> </span><span class="nv">tier</span><span class="o">=</span>full
+</code></pre></div>
+<p>To change a tier, edit the matrices at the top of the script of the job <code>plan</code> in <code>test.yml</code>: <code>runner</code> and <code>python-version</code> are crossed, and each item of <code>extra</code> adds the job of one runner and Python to each group that doesn't choose its runners.</p>
+<h3 id="what-runs-on-a-pull-request">What runs on a pull request</h3>
+<p>A pull request stacked on another one (based on its branch: <code>gh stack</code>, GitButler) and a draft get the fast checks; the slow ones wait until it is based on <code>main</code> or on a release branch and ready for review:</p>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Every pull request</th>
+<th>Based on <code>main</code> or <code>release/*</code>, ready for review</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lint.yml</code>, <code>test.yml</code> (the fast tier)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>qa.yml</code>: the <a href="#coverage">coverage</a>, SonarQube</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>build.yml</code>, when the build changes</td>
+<td></td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p>When the pull request below merges, GitHub moves the stacked one onto <code>main</code>: its base changes (the event <code>edited</code>), and <code>lint.yml</code>, <code>test.yml</code>, <code>qa.yml</code> and <code>build.yml</code> run again, on the merge of the pull request with <code>main</code>.
+The commit of such a run is still the merge with the old base, so <code>.github/scripts/pull-request-event.sh</code> waits for GitHub's merge commit with the new base (its first parent is the new base, or a later commit of that branch), and the jobs check it out.
+If the pull request conflicts with <code>main</code>, the run fails: rebase it, and the push tests it.
+An edit of the title or of the description runs no job: its runs show <code>All tests (not run for this event)</code> and a skipped lint job that isn't named <code>lint</code>, and the required <code>All tests</code> and <code>lint</code> keep the result of the last run.</p>
+<p>Every job has a time limit (<code>timeout-minutes</code>). The test jobs have 30 minutes: a <a href="#test-groups">test group</a> that needs more sets its own <code>timeout-minutes</code>.</p>
+<h2 id="coverage">Coverage</h2>
+<p><code>.github/workflows/test.yml</code> checks correctness: it runs <code>just test</code> (<code>pytest</code>) on the matrix of runners and
+Python versions. Its <code>All tests</code> job is the required check.</p>
+<p>The job <code>coverage</code> of <code>.github/workflows/qa.yml</code> ("Quality Assurance") measures <a href="https://en.wikipedia.org/wiki/Code_coverage">code coverage</a>,
+with branch coverage on, once per <a href="#test-groups">test group</a> whose <code>coverage</code> is true: the group
+<code>default</code> only, unless another group says so. Each job installs the dependencies of its group, with
+its <code>build-args</code>, and runs pytest with its <code>pytest-args</code>.
+The job <code>coverage-report</code> then combines the data of all these jobs into one report
+(<code>just coverage-combine</code>): a line counts as covered when one of them runs it.</p>
+<p>Every job runs on ubuntu-26.04 with Python 3.14, whatever the runner and the Python of the group
+in <code>test.yml</code>. A group whose <code>coverage</code> is true must run there (its <code>runner</code> and <code>python-version</code>, if
+it has them, include them), or the job <code>coverage-plan</code> fails: tests that need another runner (a GPU)
+can't be measured.Measuring a group costs a job, hence the opt-in: turn it on
+for a group whose tests reach code that the others don't (MPI).</p>
+<p>The tests' subprocesses count too: coverage.py measures every Python process that the tests start
+(<code>patch = ["subprocess"]</code> in <code>pyproject.toml</code>), MPI ranks included. Each process writes its own
+data file (<code>parallel = true</code>), which <code>just coverage</code> combines.
+From 3.14, coverage.py measures through <code>sys.monitoring</code>, much faster than the C tracer of older versions.</p>
+<p>With a <code>fail_under</code> in <code>[tool.coverage.report]</code> of <code>pyproject.toml</code>, the job <code>coverage-report</code> fails when
+the coverage is below it, and still writes and uploads every report.</p>
+<p>QA runs on pull requests based on <code>main</code> that are ready for review (see
+<a href="#what-runs-on-a-pull-request">What runs on a pull request</a>), on pushes to <code>main</code> and on demand
+(<strong>Actions → Quality Assurance → Run workflow</strong>), never in the merge queue. It isn't a required check: a coverage drop or a
+finding of the analysis is a signal for the reviewer.</p>
+<p>To measure on your machine, run <code>just coverage</code>, the recipe that the job runs: it writes <code>coverage.xml</code> and prints the table.
+It runs the tests, so extra arguments go to <code>pytest</code> (the job passes those of the group in <code>PYTEST_ADDOPTS</code>).</p>
+<p>See the result:</p>
+<ul>
+<li>in the summary of the workflow run, which has a coverage table of all the groups</li>
+<li>in Codecov, which gets the report of each language from the job, with a flag per language,
+  and comments on the pull request</li>
+</ul>
+<p>The coverage of compiled extensions (C++, Rust) is not measured yet.</p>
+<h2 id="technical-aspects">Technical aspects</h2>
+<h3 id="naming-convention">Naming convention</h3>
+<p>All tests should be placed in the <code>tests</code> folder. <code>pytest</code> test discovery analyzes the
+whole repository looking for Python scripts whose names are of
+the form <code>test_&lt;whatever&gt;.py</code>.</p>
+<details class="warning" open="open">
+<summary>Warning</summary>
+<p>You should always run the test scripts as:</p>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pytest<span class="w"> </span>test_&lt;whatever&gt;.py
+</code></pre></div>
+and <em>never</em> as:</p>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>test_&lt;whatever&gt;.py
+</code></pre></div>
+Running in "isolation" will, in many cases, <em>not work</em> as you'd expect.</p>
+</details>
+<p>All test functions within the files should have names following the pattern
+<code>test_&lt;whatever&gt;</code>. Optionally, tests can be grouped inside classes whose name
+follows the pattern <code>Test&lt;whatever&gt;</code>.</p>
+<h3 id="simple-tests">Simple tests</h3>
+<p>Within a test function, checks are performed using the <code>assert</code> statement:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_addition</span><span class="p">():</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="k">assert</span> <span class="mi">2</span><span class="o">*</span><span class="mi">2</span> <span class="o">==</span> <span class="mi">4</span>
+</code></pre></div>
+<p>The test passes if no error occurred when it was run <em>and</em> all assertions are
+satisfied.</p>
+<p>If error was the expected behavior, you can use <code>pytest.raises</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_value</span><span class="p">():</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="sa">r</span><span class="s1">&#39;must be \d+$&#39;</span><span class="p">):</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;value must be 42&quot;</span><span class="p">)</span>
+</code></pre></div>
+<p>The first argument to <code>pytest.raises</code> is the exception type. While it can be
+omitted, it is bad practice to do so,<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup> as the test will pass for <em>any</em> other
+exception that might be raised by the code you are trying to test.</p>
+<p>The second argument, <code>match</code>, is useful to further <em>narrow down</em> the exception
+we are trying to test.  You should pass is a string or a regular expression
+(like in the example) to match against the error message reported by the
+exception. When trying to test raised standard library exceptions (like
+<code>ValueError</code> or <code>TypeError</code>) it is good practice to also use the <code>match</code>
+argument to <code>pytest.raises</code>.</p>
+<h3 id="the-pytest-command-line">The <code>pytest</code> command line</h3>
+<p>You can alter the default behavior of the <code>pytest</code> invocation with command line
+arguments, which <code>just test</code> passes on. Some useful options:</p>
+<ol>
+<li><code>-x</code> run <code>pytest</code> until first error encountered</li>
+<li><code>-m "not slow"</code> only run tests not marked as slow.</li>
+<li><code>-m "slow"</code> only run tests marked as slow.</li>
+<li><code>--durations=[m]</code> show <code>m</code> slowest test durations</li>
+<li><code>--durations-min=[m]</code> minimal duration in seconds for inclusion in slowest list, defaults to 0.005</li>
+<li><code>-v</code> run in verbose mode. You can add multiple <code>v</code>s to increase the verbosity further</li>
+<li><code>-s</code> to not capture stdout. Useful if you are using <code>print</code> for debugging</li>
+</ol>
+<h3 id="marking-tests">Marking tests</h3>
+<p>We may organize tests in our test suite more effectively
+by adding <em>marks</em> to them.
+Below we present a list of marks which may be particularly useful. All the marks
+should be placed right before the method.</p>
+<ol>
+<li><code>@pytest.mark.slow</code>: indicates that the test function will take a long time
+to execute.</li>
+<li><code>@pytest.mark.skip("[Message]")</code>: skip the test. In place of <code>[Message]</code> you
+should write the reason why the test is skipped. Please use this mark <strong>only if
+absolutely necessary</strong>.</li>
+<li><code>@pytest.mark.parametrize("[varname]", [val1, val2, ...])</code>: parametrize the
+test over different values of the arguments to the test function. See a simple
+example below.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="p">(</span><span class="s2">&quot;test_input&quot;</span><span class="p">,</span> <span class="s2">&quot;expected&quot;</span><span class="p">),</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="p">[</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="p">(</span><span class="s2">&quot;3+5&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="p">(</span><span class="s2">&quot;2+4&quot;</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="p">(</span><span class="s2">&quot;6*9&quot;</span><span class="p">,</span> <span class="mi">42</span><span class="p">),</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="p">],</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">)</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_eval</span><span class="p">(</span><span class="n">test_input</span><span class="p">,</span> <span class="n">expected</span><span class="p">):</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="k">assert</span> <span class="nb">eval</span><span class="p">(</span><span class="n">test_input</span><span class="p">)</span> <span class="o">==</span> <span class="n">expected</span>
+</code></pre></div>
+<h3 id="tests-that-need-mpi-or-a-gpu">Tests that need MPI or a GPU</h3>
+<p>Tests that need something that not every machine has (<code>mpirun</code>, a GPU) take their
+dependencies from a group of their own, outside <code>default-groups</code> of <code>[tool.uv]</code> in
+<code>pyproject.toml</code>, and a mark:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">[dependency-groups]</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">test-mpi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="n">include-group</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;test&quot;</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s2">&quot;mpi4py&gt;=4&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;pytest-isolate-mpi&gt;=0.3&quot;</span><span class="p">]</span>
+</code></pre></div>
+<p>The group includes <code>test</code>, so that it has everything the other tests need, in CI too.</p>
+<p><code>just build</code> and <code>just test</code> then work without them: pytest-isolate-mpi, for example, stops
+pytest at startup when <code>mpirun</code> is missing. Where they are available, run them with
+<code>just build --group test-mpi</code>, then <code>just test -m mpi</code>. The system libraries they need go
+where the other ones do: see <a href="../dependencies/#system-libraries">System libraries</a>. In CI, they
+get a <a href="#test-groups">test group</a> of their own.</p>
+<h3 id="test-groups">Test groups</h3>
+<p><code>test.yml</code> runs one job per test group, runner and Python. The groups are in
+<code>.github/test-groups.json</code>, which belongs to the project: <code>copier update</code> never changes it once
+it exists. The template generates one group, <code>default</code>, which installs the dependency group
+<code>test</code> and runs <code>just test</code>. A project
+with more kinds of tests adds groups instead of editing <code>test.yml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">&quot;default&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;pytest-args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;not mpi and not slow&quot;</span><span class="p">]},</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">&quot;mpi&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nt">&quot;dependency-groups&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;test-mpi&quot;</span><span class="p">],</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="nt">&quot;extras&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;mpi&quot;</span><span class="p">],</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="nt">&quot;pytest-args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;mpi&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-o&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;mpi_command_line_args=--oversubscribe&quot;</span><span class="p">],</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="nt">&quot;coverage&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nt">&quot;slow&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="nt">&quot;pytest-args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;slow&quot;</span><span class="p">],</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="nt">&quot;runner&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ubuntu-26.04&quot;</span><span class="p">,</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="nt">&quot;python-version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;newest&quot;</span><span class="p">,</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span><span class="nt">&quot;tiers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;full&quot;</span><span class="p">],</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span><span class="nt">&quot;timeout-minutes&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">  </span><span class="nt">&quot;gpu&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">    </span><span class="nt">&quot;dependency-groups&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;test-gpu&quot;</span><span class="p">],</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">    </span><span class="nt">&quot;runs-on&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;self-hosted&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;gpu&quot;</span><span class="p">],</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">    </span><span class="nt">&quot;python-version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;newest&quot;</span><span class="p">,</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">    </span><span class="nt">&quot;tiers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;full&quot;</span><span class="p">]</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="p">}</span>
+</code></pre></div>
+<p>Every setting of a group is optional:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dependency-groups</code></td>
+<td><code>["test"]</code></td>
+<td>the dependency groups that <code>just build</code> installs, and <code>uv tree</code> shows, instead of <code>test</code>: include <code>test</code> in them (<code>{ include-group = "test" }</code>)</td>
+</tr>
+<tr>
+<td><code>extras</code></td>
+<td>none</td>
+<td>the extras that <code>just build</code> installs</td>
+</tr>
+<tr>
+<td><code>build-args</code></td>
+<td>none</td>
+<td>other arguments of <code>just build</code>, e.g. <code>["--no-install-package", "qiskit-aer"]</code></td>
+</tr>
+<tr>
+<td><code>pytest-args</code></td>
+<td>none</td>
+<td>arguments of pytest, e.g. a mark: <code>["-m", "slow"]</code></td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td><code>["test"]</code></td>
+<td>the recipe of the <code>justfile</code> that runs the tests, with its arguments</td>
+</tr>
+<tr>
+<td><code>runner</code></td>
+<td>the runners of the tier</td>
+<td>one runner or a list, one job on each; the group then gets none of the jobs that the tier's <code>extra</code> adds</td>
+</tr>
+<tr>
+<td><code>runs-on</code></td>
+<td></td>
+<td>instead of <code>runner</code>: the labels of one runner, e.g. <code>["self-hosted", "gpu"]</code></td>
+</tr>
+<tr>
+<td><code>python-version</code></td>
+<td>the Pythons of the tier</td>
+<td>one Python or a list, as strings (<code>"3.10"</code>, not <code>3.10</code>); <code>"oldest"</code> and <code>"newest"</code> are the supported range</td>
+</tr>
+<tr>
+<td><code>tiers</code></td>
+<td><code>["fast", "full"]</code></td>
+<td>the <a href="#test-tiers">tiers</a> that run the group: <code>["full"]</code> keeps it off pull requests</td>
+</tr>
+<tr>
+<td><code>timeout-minutes</code></td>
+<td><code>30</code></td>
+<td>the time limit of each job of the group, up to 360</td>
+</tr>
+<tr>
+<td><code>coverage</code></td>
+<td><code>true</code> for <code>default</code>, <code>false</code> for the others</td>
+<td>whether the job <code>coverage</code> of <code>qa.yml</code> measures the group: see <a href="#coverage">Coverage</a>. Not <code>true</code> with <code>run</code> (the coverage runs pytest, with <code>pytest-args</code>), nor on a group that doesn't run on ubuntu-26.04 with Python 3.14. <code>default</code> in these cases, without <code>coverage</code>, isn't measured, with a warning</td>
+</tr>
+</tbody>
+</table>
+<p>pytest gets its arguments through <code>PYTEST_ADDOPTS</code>, with the JUnit report that
+<code>test.yml</code> publishes: a <code>run</code> that doesn't run pytest publishes no results. A group name has
+only letters, digits, dots, dashes and underscores. The job <code>plan</code> fails on an unknown setting
+or tier, or a setting of the wrong type, and <code>All tests</code> with it.</p>
+<p>Each job gives its group to its steps as <code>TEST_GROUP</code>, which the
+<a href="../dependencies/#system-libraries">system libraries</a> action reads too: it installs
+<code>.github/packages/apt-mpi.txt</code> (Open MPI, say) for the jobs of the group <code>mpi</code> only. The jobs <code>coverage</code> of <code>qa.yml</code> set
+it too; the other workflows don't.</p>
+<p><code>.github/scripts/test-groups.sh</code> checks the file and plans the jobs, for <code>test.yml</code> and <code>qa.yml</code>.
+The template owns it: <code>copier update</code> replaces it. Mark the tests of a group so
+that the other groups leave them out (<code>-m "not mpi"</code>), or so that they skip themselves without
+their dependencies.</p>
+<h3 id="reusing-data-with-test-fixtures">Reusing data with test fixtures</h3>
+<p>Often times you find yourself writing tests that use <em>the same</em> input data to
+perform their checks. In order to reduce code duplication, the standard approach
+is to use test <a href="https://docs.pytest.org/en/stable/explanation/fixtures.html#">fixtures</a>.
+It is very easy to create fixtures with <code>pytest</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">first_entry</span><span class="p">():</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="k">return</span> <span class="s2">&quot;a&quot;</span>
+</code></pre></div>
+<p>and using them is a matter of adding an input argument to your test function:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_string</span><span class="p">(</span><span class="n">first_entry</span><span class="p">):</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="c1"># Assert</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="k">assert</span> <span class="n">first_entry</span> <span class="o">==</span> <span class="s2">&quot;a&quot;</span>
+</code></pre></div>
+<p>Fixtures can be defined in the same file as the test or placed in <code>conftest.py</code>
+files in the <em>same</em> or <em>any parent</em> folder of the test file.
+<code>conftest.py</code> files are special files for <code>pytest</code>: they are "evaluated" during
+test collection, such that any globally defined data is available to the test
+functions when they are executed.<sup id="fnref:2"><a class="footnote-ref" href="#fn:2">2</a></sup></p>
+<p>Fixtures can be used as arguments to other fixtures. Also, they can be <em>scoped</em>,
+to decide <em>when</em> the fixture should be executed.
+By default, each fixture is function-scoped and is executed <em>before</em> every test
+function that needs it.
+However, it's better to execute expensive fixtures fewer times and cache their
+result.
+This is achieved using the <code>scope</code> keyword argument to the the <code>pytest.fixture</code>
+decorator.  The available scopes are <a href="https://docs.pytest.org/en/stable/how-to/fixtures.html#fixture-scopes">documented here</a>.</p>
+<h3 id="how-to-use-logging-with-tests">How to use logging with tests</h3>
+<p>The <code>pytest</code> configuration in <code>pyproject.toml</code> sets up the log output format and
+level, and keeps live logging off by default, so that local test runs stay quiet:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">[tool.pytest]</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">log_cli</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">log_cli_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;INFO&quot;</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">log_cli_format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;%(asctime)s [%(levelname)s] %(message)s (%(filename)s:%(lineno)s)&quot;</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">log_date_format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;%Y%m%d %H:%M:%S&quot;</span>
+</code></pre></div>
+<p>The log level is <code>INFO</code>. Log records of that level and above are always shown for
+failing tests. The CI turns live logs on, so that the logs are printed as the
+tests run, by passing <code>-o log_cli=true</code> to <code>pytest</code>. You can do the same locally:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-o<span class="w"> </span><span class="nv">log_cli</span><span class="o">=</span><span class="nb">true</span>
+</code></pre></div>
+<p>When writing your tests, you might find useful to obtain output to screen to
+check what is going on with the code you are trying to test. Traditionally, one
+would reach for the <code>print</code> function, but we explicitly discourage such uses and
+favour the use of logging instead.
+Also, while we don't require it, you might want to test the log messages emitted
+by your code, which would require <em>capturing</em> the output from the logger within
+the test function.</p>
+<p>The <code>caplog</code> <a href="https://docs.pytest.org/en/stable/how-to/logging.html">fixture</a> from <code>pytest</code> comes to the rescue in both cases.
+The following example shows how to set the log level for the
+<code>my_package.submodule</code> logger to <code>logging.DEBUG</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">test_foo</span><span class="p">(</span><span class="n">caplog</span><span class="p">):</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="n">caplog</span><span class="o">.</span><span class="n">set_level</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="s2">&quot;my_package.submodule&quot;</span><span class="p">)</span>
+</code></pre></div>
+<p>If the test fails, the output from that logger, including <code>DEBUG</code> records, is shown in the captured logs of the test report.
+The fixture has attributes <code>records</code> and <code>record_tuples</code>, which store the data
+sent to the logger. These can be used if you want to check that specific log
+messages have been emitted by your code.</p>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:1">
+<p>luckily, Ruff will flag this bad practice.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>this is why you should <em>never</em> think of the test scripts as usual Python scripts! Details of how <code>conftest.py</code> works can be found <a href="https://docs.pytest.org/en/stable/reference/fixtures.html#conftest-py-sharing-fixtures-across-multiple-files">here</a>. As a corollary to this, never add the boilerplate:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</code></pre></div>
+to the bottom of the test file. You can execute any test through <code>pytest</code> by simply <em>selecting</em> it with the <code>-k</code> flag.&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 2 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../documenting/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Documenting">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Documenting
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../commits-and-labels/" class="md-footer__link md-footer__link--next" aria-label="Next: Commits and Labels">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Commits and Labels
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Algorithmiq Ltd &middot; Released under the <a href="https://github.com/Algorithmiq/AEGISS/blob/main/LICENSE">Apache License 2.0</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tracking", "navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "content.tooltips"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
