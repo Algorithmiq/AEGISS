@@ -39,7 +39,8 @@ dependencies = [
   "block2==0.5.4",
   "cyclopts>=5",
   "matplotlib>=3.9",
-  "pyscf>=2.12.1",
+  # 2.15.1 has no macOS arm64 wheel and its sdist doesn't build: an install on Apple Silicon fails with it
+  "pyscf>=2.12.1,!=2.15.1",
   "seaborn>=0.13",
   "structlog>=25.5.0",
 ]
