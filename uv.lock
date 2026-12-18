@@ -77,7 +77,7 @@ requires-dist = [
     { name = "block2", specifier = "==0.5.4" },
     { name = "cyclopts", specifier = ">=5" },
     { name = "matplotlib", specifier = ">=3.9" },
-    { name = "pyscf", specifier = ">=2.12.1" },
+    { name = "pyscf", specifier = ">=2.12.1,!=2.15.1" },
     { name = "pyside6-essentials", marker = "extra == 'viz'", specifier = ">=6.5" },
     { name = "pyvista", marker = "extra == 'viz'" },
     { name = "pyvistaqt", marker = "extra == 'viz'" },
