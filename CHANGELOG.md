@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here.
 
+## 0.4.1 (2026-12-18)
+
+### Fixes
+
+- **deps:** Exclude PySCF 2.15.1, which does not install on Apple Silicon ([#180](https://github.com/Algorithmiq/AEGISS/pull/180))
+
 ## 0.4.0 (2026-12-17)
 
 ### Documentation
