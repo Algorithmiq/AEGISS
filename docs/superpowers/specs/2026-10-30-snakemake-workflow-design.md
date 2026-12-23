@@ -33,7 +33,8 @@ Run AEGISS as a workflow of cached, resumable, file-based steps, so that users c
 | Deliverables | Selection, active-space Hamiltonian (FCIDUMP; TREXIO later), per-study summary table |
 | Split UHF selections | No Hamiltonian in v1; a reconciliation step is future work |
 | Result storage | Content-addressed store: each step's output folder is named by a hash of its inputs and settings |
-| Restarts | SCF through PySCF chkfiles; DMRG through `block2main` keywords only, never the `block2` Python API |
+| DMRG backends | block2 and exa-dmrg, chosen per run with `DMRGConfig(backend=...)` ([#187](https://github.com/Algorithmiq/AEGISS/issues/187)); the steps, the store and the file formats are the same for both |
+| Restarts | SCF through PySCF chkfiles; DMRG through each backend's own mechanism: `block2main` keywords only, never the `block2` Python API, and the checkpoints of the `exa_dmrg` session |
 
 Rejected alternatives: Snakemake paths with the settings encoded as wildcards (the layout breaks
 whenever a setting is added and reuse stops at identical paths); a Snakefile calling the private
@@ -52,8 +53,12 @@ src/aegiss/
                                       #   SLURM profile, `aegiss run`, trace/verify
 ```
 
-- **In-memory core.** Mostly existing code, made public. `run_dmrg_subprocess` splits into
-  `write_dmrg_inputs`, `run_block2main` (resumable) and `read_dmrg_outputs`. The helpers of
+- **In-memory core.** Mostly existing code, made public. DMRG goes through a backend-neutral
+  interface ([#183](https://github.com/Algorithmiq/AEGISS/issues/183)): every backend returns the
+  energy, the spin-resolved 1-particle density matrix and the double occupancies. For block2,
+  `run_dmrg_subprocess` splits into `write_dmrg_inputs`, `run_block2main` (resumable) and
+  `read_dmrg_outputs`. exa-dmrg runs in-process, through its `Dmrg` session
+  ([#185](https://github.com/Algorithmiq/AEGISS/issues/185)). The helpers of
   `select_aegiss` (`_screen_by_entropy`, `_ao_projection_passes`, `_collect_active_indices`)
   become public, and `select_aegiss` is rebuilt from them. `run_dmrg_subprocess` keeps working as
   the composition of the three DMRG pieces.
@@ -82,8 +87,8 @@ Steps are cut where caching or resources matter, not one per function.
   separate jobs would only add queue waits. `screened.json` is still written for provenance.
 - The single-orbital entropies are computed in `select`, not in `dmrg`: the DMRG output (energy,
   density matrices) does not depend on the screening settings.
-- Writing the DMRG inputs is part of the `dmrg` step, so its hash covers the exact `FCIDUMP` that
-  produced the result.
+- Building the DMRG integrals is part of the `dmrg` step, so its hash covers the exact Hamiltonian
+  that produced the result: an `FCIDUMP` for block2, arrays in memory for exa-dmrg.
 - `select`, `hamiltonian` and `render` share a Snakemake `group:`, so a sweep over the screening
   settings costs one SLURM job, not one per value.
 - Reserved for later: `import_trexio` (TREXIO to chkfile, before `scf`'s consumers) and
@@ -101,7 +106,9 @@ folder = store/<step>/<key[:16]>/
 - `step_version` is an integer per step, bumped by hand when the step's output changes meaning.
 - `settings` is the resolved settings dataclass with defaults filled in.
 - `inputs` maps each input name to its parent's full key.
-- `pins` holds the versions that change the numbers: `block2` for `dmrg`. The `pyscf` and
+- `pins` holds the versions that change the numbers: for `dmrg`, the version of the backend that
+  runs (`block2` or `exa_dmrg`). The backend itself is in `settings`, so the two never share a
+  result. The `pyscf` and
   `aegiss` versions are recorded in provenance but not hashed, so a library upgrade does not
   invalidate the store; a release that changes a step's numbers bumps that `step_version`.
 - Canonical JSON: sorted keys, floats in their shortest round-trip form (`repr`), list order kept
@@ -140,7 +147,7 @@ The Snakefile has one rule per step type with a `{h}` wildcard; each rule's inpu
 |---|---|
 | `scf/<h>/` | `scf.chk`: PySCF chkfile (`mol`, `scf/{mo_coeff, mo_occ, mo_energy, e_tot}`) plus an `aegiss/` group with `{method: RHF \| UHF \| RKS \| UKS, xc, solvent, relativistic, converged}`. `load_mean_field()` rebuilds the matching SCF object, solvent and X2C wrappers included, without rerunning it. Working state, not declared: `work/progress.chk` and `work/diis.h5` (see SCF restart). |
 | `orb/<h>/` | `orbitals.chk`: same layout with the localized `mo_coeff`; `mo_energy` optional. |
-| `dmrg/<h>/` | Declared outputs: `pdm1.npy`, `npc1.npy`, `result.json` (`{energy, converged, sweeps_done, attempts, resumed_from_sweep, window: {occ, virt}}`). Working state, not declared: `FCIDUMP`, `dmrg.conf`, `restart/`, `state.json`. |
+| `dmrg/<h>/` | Declared outputs: `pdm1.npy`, `docc.npy` (the double occupancies), `result.json` (`{backend, energy, converged, sweeps_done, attempts, resumed_from_sweep, window: {occ, virt}}`; `sweeps_done` and `resumed_from_sweep` are `null` where the backend can't tell). Working state, not declared: `restart/`, `state.json`, and for block2 `FCIDUMP` and `dmrg.conf`. |
 | `sel/<h>/` | `soe1.npy`, `screened.json` (`{index, entropy}` pairs per window and per spin), `active_space.json`. |
 | `render/<h>/` | Cube files and plots named `<run>_<key[:8]>_<kind>...` (for example `benzene-frac0.1_e5f6a7b8_AEGISS_17.cube`), because these are the files users copy out of the store and open elsewhere. |
 | `ham/<h>/` | `FCIDUMP` and `ham.json` (`{norb, nelec, ms2, e_core}`); for a split UHF selection only `ham.json` with `"status": "skipped", "reason": "unrestricted_split"` (Snakemake needs every declared output to exist). |
@@ -193,12 +200,17 @@ PySCF's chkfile restart ([example](https://github.com/pyscf/pyscf/blob/master/ex
 
 ## DMRG restart protocol
 
+The rule, the guards and the declared outputs are the same for both backends. What a checkpoint is
+and how an attempt resumes differ.
+
 ### Locations
 
 | What | Where |
 |---|---|
 | `block2` scratch (`prefix`) | node-local disk: `$TMPDIR`, falling back to `SCRATCH_DIR` |
-| MPS backups (`restart_dir`) | `store/dmrg/<h>/restart/`, two rotating slots |
+| `block2` MPS backups (`restart_dir`) | `store/dmrg/<h>/restart/`, two rotating slots |
+| exa-dmrg scratch (`scratch_dir`) | node-local disk, as for `block2` |
+| exa-dmrg checkpoint (`set_checkpoint`) | `store/dmrg/<h>/restart/`, replaced after every sweep |
 | Progress record | `store/dmrg/<h>/state.json` |
 
 `restart/` and `state.json` are not declared outputs, because Snakemake deletes the declared
@@ -208,13 +220,13 @@ outputs of a failed job.
 
 ```text
 rule dmrg:
-    output:    store/dmrg/{h}/result.json, pdm1.npy, npc1.npy, provenance.json
+    output:    store/dmrg/{h}/result.json, pdm1.npy, docc.npy, provenance.json
     threads:   from the node's settings
     resources: runtime (e.g. 23h50), mem_mb, slurm_partition: from the node's settings
     retries:   max_attempts from the node's settings (e.g. 6)
 ```
 
-### One attempt
+### One attempt with block2
 
 1. Read `state.json`.
    - Missing: fresh start with the full sweep schedule.
@@ -231,12 +243,41 @@ rule dmrg:
    the schedule without converging is not a failure: `result.json` says `"converged": false` and
    `summary.tsv` flags it.
 
+### One attempt with exa-dmrg
+
+The step calls the `Dmrg` session in its own process. Each `dmrg` step is a separate job, so the MPI
+that the engine initializes stays in that job. v1 runs one rank per job.
+
+1. Build the session from the integrals and call `set_checkpoint("store/dmrg/<h>/restart")`. After
+   every sweep (one direction along the chain) the engine saves the MPS there.
+2. Without a checkpoint, call `compute()`. With one, call `trial_isometries()` on it, which continues
+   from the last completed sweep. The engine refuses a checkpoint of another active space, symmetry
+   or orbital order. The checkpoint also records a hash of the integrals: the step checks that the
+   run continues the same Hamiltonian.
+3. A schedule that raises the bond dimension runs as stages: `compute()` for the first and
+   `project()` for the next ones. `state.json` records the current stage, written atomically when a
+   stage starts.
+4. Measure the density matrices from the retained MPS, write the declared outputs, then call
+   `cleanup()`. A job killed after convergence and before the outputs resumes from the last
+   checkpoint.
+
+The checkpoint doesn't record how many sweeps ran before it, so the step can't trim the schedule to
+the remaining sweeps. A resumed attempt gets the full sweep limit of its stage, and the energy
+criterion (`e_conv`) ends the run. The no-progress guard compares the checkpoint before and after
+the attempt.
+
+A first check on 2026-12-23, with exa-dmrg 0.1.0b11 on one rank (N₂ CAS(10,10), M = 100, Fiedler
+order), killed a run with `SIGKILL` and resumed it in a new process. The energy agreed with an
+uninterrupted run to 1e-8 Ha, for `SZ` and `SU2`. Still to check: a kill while a checkpoint is being
+written, unrestricted integrals, and a run with stages.
+
 ### Guards
 
 - An attempt that completes no sweep fails with a clear message (one sweep exceeds the walltime:
   lower `max_bond_dim` or add threads) instead of using up the retries.
-- A job killed while writing a backup leaves the other slot intact; the worst case loses one sweep.
-- Real errors (bad input, a `block2` crash) fail within minutes; `--keep-going` lets the rest of
+- block2: a job killed while writing a backup leaves the other slot intact; the worst case loses
+  one sweep.
+- Real errors (bad input, a crash of the solver) fail within minutes; `--keep-going` lets the rest of
   the study continue.
 - The local executor uses the same protocol: interrupt, rerun, resume.
 
@@ -256,7 +297,7 @@ is the `block2main` translation of `sweep_start`, unless the experiment finds a 
 Only end-of-sweep backups are resumed. Restarting from the middle of a sweep (the tutorial's
 other case) needs the scratch folder of the killed job, which lives on node-local disk and is lost.
 
-### Experiment before implementation
+### Experiment before implementation (block2)
 
 The `block2main` documentation does not settle these points. A throwaway experiment, driving
 `block2main` only, must answer them before the step is built:
@@ -296,7 +337,8 @@ complete, also for readers without Snakemake.
     "dmrg": {"key": "<sha256>", "path": "../../dmrg/c3d4...", "files": {"pdm1.npy": "<sha256>"}}
   },
   "outputs": {"active_space.json": {"sha256": "<sha256>", "bytes": 412}},
-  "environment": {"aegiss": "...", "pyscf": "...", "block2": "...", "numpy": "...",
+  "environment": {"aegiss": "...", "pyscf": "...", "block2": "...", "exa_dmrg": "...",
+                  "numpy": "...",
                   "python": "...", "omp_num_threads": 32, "mem": "...", "host": "..."},
   "execution": {"executor": "slurm", "started": "...", "finished": "...", "wall_s": 81234,
                 "attempts": [{"slurm_job_id": "4711", "node": "...", "start": "...",
@@ -338,6 +380,7 @@ Snakemake locks its working directory, not the store. Before computing, a step c
 | SCF restart | An SCF stopped after a few iterations (small `max_cycle`) and resumed reaches the same energy as an uninterrupted run; the step's key does not change; provenance records the resume. |
 | DMRG restart | A fake `block2main` on `PATH` that simulates sweeps, writes backups and can be killed at any point, mid-backup included: resume, schedule trimming, the no-progress guard, density-matrix-only runs, claims. |
 | DMRG restart, real | One `@pytest.mark.slow` test, through `block2main` only: a small CAS killed after k sweeps and resumed with the procedure above, compared with an uninterrupted run and with PySCF FCI. |
+| DMRG restart, exa-dmrg | The same small CAS, killed and resumed from its checkpoint in a new process, for SZ and SU2; a checkpoint of other integrals is refused. |
 | Integrity | `verify` and `trace` on a tampered store and a broken chain; two processes racing for one claim. |
 | Workflow | The shipped Snakefile with the local executor on a tiny study and the fake `block2main`: store layout, `summary.tsv`, `results/` run folders and `run.json`, and no DMRG rerun when only `fraction` changes (Snakemake dry-run job list). |
 | SLURM | Not in CI. A documented manual checklist: submission, a forced timeout and resume, a concurrent claim. |
@@ -360,12 +403,14 @@ installs the `workflow` extra. `just sbom sbom-check` must pass with Snakemake's
 
 0. Experiment (no PR, `block2main` only): the restart questions; findings in `local/`, plan
    adjusted if a fallback is needed.
-1. `refactor(active_space): ♻️ expose the AEGISS pipeline steps`: safety-net tests, the DMRG split,
-   public helpers, `select_aegiss` rebuilt from them. No behaviour change.
+1. `refactor(active_space): ♻️ expose the AEGISS pipeline steps`: safety-net tests, the DMRG
+   interface of [#183](https://github.com/Algorithmiq/AEGISS/issues/183), public helpers, `select_aegiss` rebuilt from them. No behaviour change.
 2. `feat(steps): ✨ add file formats, hashing and provenance for pipeline steps`
 3. `feat(steps): ✨ add file-based scf, localize, select and hamiltonian steps`: the `scf` step
    includes the SCF restart.
-4. `feat(steps): ✨ add a resumable DMRG step`: after 0 and 2; can run alongside 3.
+4. `feat(steps): ✨ add a resumable DMRG step`: after 0 and 2; can run alongside 3. The exa-dmrg part
+   needs [#185](https://github.com/Algorithmiq/AEGISS/issues/185) but not the experiment of 0, so it
+   can come first.
 5. `feat(workflow): ✨ run AEGISS studies with Snakemake on SLURM`: `Study`/`Run`, manifest,
    Snakefile, profile, `aegiss run`, summary, `trace`/`verify`, the `workflow` extra, docs.
 
