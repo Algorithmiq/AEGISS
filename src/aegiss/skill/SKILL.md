@@ -70,8 +70,13 @@ Canonical orbitals are the default; natural orbitals only in the cases
 the window contains the orbitals of interest. Localized orbitals are not an option: the DMRG
 window needs energy-ordered orbitals ([why](parameters.md#reference-and-orbitals)).
 
-Done when: `mf.converged`; for UHF, `mf.spin_square()` is within the tolerance in
-[parameters.md](parameters.md#reference-and-orbitals); the orbital type is decided.
+For UHF, compare ⟨S²⟩ (`mf.spin_square()[0]`) with S(S+1) now. If the deviation is above the limit
+in [parameters.md](parameters.md#reference-and-orbitals), stop before any DMRG run, however short:
+tell the user both values, that the contamination carries into the entropies, and that the
+selection would be exploratory, and ask whether to continue. Asking for UHF is not a yes.
+
+Done when: `mf.converged`; for UHF, ⟨S²⟩ is within the limit, or the user knows the deviation and
+chose to continue; the orbital type is decided.
 
 ### 3. Projection probe
 
@@ -264,7 +269,7 @@ it.
   Indices the user gives you go through `from_display_all` first.
 - Where orbitals and plots were saved.
 - Caveats: the window margin, the threshold stability, the orbital type, the CASSCF occupations
-  if checked.
+  if checked, ⟨S²⟩ for UHF, and that the selection is exploratory if step 1 or 2 found it so.
 - Work that uses the result should cite AEGISS:
   [citing](https://algorithmiq.github.io/AEGISS/latest/citing/).
 
