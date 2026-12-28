@@ -27,6 +27,9 @@ relevant, judged by its projection onto atomic orbitals the user chooses. The si
 - AEGISS is deliberately conservative: it may keep an orbital the user later drops by hand,
   and its results should be inspected.
 
+To see how the methods differ on the user's own molecule, offer the comparison in step 5 of the
+workflow in [SKILL.md](SKILL.md).
+
 ## When to use it
 
 Summarize [when to use AEGISS](https://algorithmiq.github.io/AEGISS/latest/#when-to-use-aegiss)

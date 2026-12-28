@@ -29,7 +29,13 @@ from aegiss.utils.skill_bundle import DOCS_URL
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIR = ROOT / "src" / "aegiss" / "skill"
-SKILL_FILES = ("SKILL.md", "parameters.md", "integration.md", "overview.md")
+SKILL_FILES = (
+    "SKILL.md",
+    "parameters.md",
+    "comparison.md",
+    "integration.md",
+    "overview.md",
+)
 SITE_LINK = re.compile(re.escape(DOCS_URL) + r"([^\s)>\]]*)")
 RELATIVE_LINK = re.compile(r"\]\(([\w-]+\.md)(?:#[\w-]*)?\)")
 PARAMETERS_ANCHOR = re.compile(r"\]\(parameters\.md#([\w-]+)\)")

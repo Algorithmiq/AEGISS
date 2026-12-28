@@ -15,7 +15,9 @@ Pick the branch:
 - The user brings back entropies (`soe1.npy`, e.g. from a step 4 you handed off): resume at the
   margin check in step 4. They already have AEGISS output: start at step 5.
 - Building AEGISS into a program or pipeline: read [integration.md](integration.md).
-- Explaining AEGISS or comparing it with other methods: read [overview.md](overview.md).
+- Explaining AEGISS or how it differs from other methods: read [overview.md](overview.md).
+- Comparing the spaces several methods give for the user's molecule: follow the **Workflow**, and
+  take the comparison at the end of step 5.
 
 Every number the workflow needs (window size, bond dimensions, thresholds, typical
 `ao_labels`, the hand-off limit) is in [parameters.md](parameters.md). Read it before step 1.
@@ -194,6 +196,13 @@ does. Tune `fraction`, `contribution` or `top_n` on the saved `soe1`
 Done when: the space passes the [final checks](parameters.md#final-checks), except the CASSCF
 occupations (list them in the report or the step 6 script), and survives the
 [stability check](parameters.md#stability-check).
+
+#### Optional: compare with other methods
+
+Before step 6, ask the user once: "Do you want to compare this space with what AVAS and an
+entropy-only (AutoCAS-style) selection give, with their sizes and relative cost? It needs no new
+DMRG run." Do not run it without a yes; a request for a comparison earlier in the conversation is a
+yes. If yes, follow [comparison.md](comparison.md). If no, go on to step 6.
 
 ### 6. Production run or hand-off
 

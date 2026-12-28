@@ -24,7 +24,8 @@ uv sync --no-default-groups --extra viz
 
 AEGISS ships an [agent skill](https://agentskills.io) that teaches coding agents (Claude Code,
 Codex, pi and others) the AEGISS workflow: which parameters to choose, which cheap checks to run
-before DMRG, and when to hand a long calculation back to you.
+before DMRG, and when to hand a long calculation back to you. On request, it also compares the AEGISS
+space with an AVAS and an entropy-only selection, with the size and relative cost of each.
 
 ```bash
 aegiss skill install                  # ./.agents/skills/aegiss: pi, Codex and other agents
