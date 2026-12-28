@@ -148,7 +148,8 @@ For `fraction_type="a"` use `tau = FRACTION`; with entropy `ranking="subset"` ta
 τ_E per half (occupied, virtual), each with its own maximum.
 
 For UHF, decide spin-summed or spin-resolved first
-([UHF references](https://algorithmiq.github.io/AEGISS/latest/uhf/)); with
+([UHF references](https://algorithmiq.github.io/AEGISS/latest/uhf/#which-to-use)), and tell the user
+the choice and the reason; with
 `spin_resolved=True`, `soe1` has shape `(2, ncas)` and the margin uses
 `np.flatnonzero((soe1 >= tau).any(axis=0))`. Step 6 must then say so with `spin_soe="resolved"`
 (`"summed"` otherwise, never `"auto"`).
@@ -263,6 +264,7 @@ it.
 - CAS(n, m): `m = len(active)`, `n = round(mf.mo_occ[active].sum())`. For UHF, per spin channel:
   the alpha and beta lists must have the same length before they define a CAS
   ([the UHF active space](https://algorithmiq.github.io/AEGISS/latest/uhf/#the-uhf-active-space)).
+  Say whether the entropies were spin-summed or spin-resolved, and why.
 - The orbitals in the user's index base: `to_display_all(active)` from
   `aegiss.utils.orb_display`, naming the base
   ([orbital index base](https://algorithmiq.github.io/AEGISS/latest/orbital_indexing/)).
