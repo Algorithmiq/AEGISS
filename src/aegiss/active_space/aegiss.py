@@ -400,6 +400,9 @@ def select_aegiss(
     active_orbs, virt_orbs = get_subspaces_from_cas(
         mf, ncas=dmrg_config.ncas, nelecas=dmrg_config.nelecas
     )
+    if output_config.save_orb or output_config.save_plots:
+        # Before the DMRG, so that an unusable folder does not cost a long run.
+        Path(output_config.saving_folder).mkdir(parents=True, exist_ok=True)
     spin_resolved = dmrg_config.spin_resolved()
     _energy, soe1 = run_dmrg_subprocess(
         mf,
