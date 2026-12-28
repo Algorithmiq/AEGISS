@@ -76,6 +76,7 @@ Seconds, no DMRG: project every MO onto the draft labels and inspect what comes 
 from aegiss.active_space import select_by_ao_projection
 from aegiss.initial_guess import build_mol, run_scf
 from aegiss.utils.mo_composition import mo_ao_contributions
+from aegiss.utils.orb_display import to_display_all
 
 # ethylene in the yz plane: its pi orbitals are built from C 2px
 mol = build_mol(
@@ -86,7 +87,8 @@ mol = build_mol(
 )
 mf = run_scf(mol, method="RHF")
 candidates = select_by_ao_projection(mf, ao_labels=["C 2px"], contribution=0.5)
-mo_ao_contributions(mf, list(candidates), top_n=3, group_by_element=True)
+# mo_ao_contributions reads its indices in the user's index base; the selection is 0-based
+mo_ao_contributions(mf, to_display_all(candidates), top_n=3, group_by_element=True)
 assert list(candidates) == [7, 8]
 ```
 
@@ -125,9 +127,12 @@ np.save("soe1.npy", soe1)  # step 5 retunes on this file, never on a new DMRG ru
 
 # window positions run from the lowest occupied to the highest virtual orbital
 tau = FRACTION * soe1.max()  # fraction_type="r", global ranking
-hot = np.flatnonzero(soe1 > tau)
+hot = np.flatnonzero(soe1 >= tau)
 margin = min(hot.min(), NCAS - 1 - hot.max())
 ```
+
+If `block2main` exits with an error, rerun with `verbosity=1`: the default hides its output, and
+the exception carries only the exit status.
 
 For `fraction_type="a"` use `tau = FRACTION`; with entropy `ranking="subset"` take the set above
 τ_E per half (occupied, virtual), each with its own maximum.
@@ -135,7 +140,7 @@ For `fraction_type="a"` use `tau = FRACTION`; with entropy `ranking="subset"` ta
 For UHF, decide spin-summed or spin-resolved first
 ([UHF references](https://algorithmiq.github.io/AEGISS/latest/uhf/)); with
 `spin_resolved=True`, `soe1` has shape `(2, ncas)` and the margin uses
-`np.flatnonzero((soe1 > tau).any(axis=0))`. Step 6 must then say so with `spin_soe="resolved"`
+`np.flatnonzero((soe1 >= tau).any(axis=0))`. Step 6 must then say so with `spin_soe="resolved"`
 (`"summed"` otherwise, never `"auto"`).
 
 Then rerun at the verification bond dimension
