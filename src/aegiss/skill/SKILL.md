@@ -194,8 +194,8 @@ Pass every threshold explicitly: `ProjectionConfig` in step 6 defaults to `ranki
 which these function calls do not reproduce on their own. To reproduce `ProjectionConfig(ranking="subset")` (needed for `top_n` with an
 occupied/virtual balance), project each half separately (`restricted_space=screened[0]`, then
 `screened[1]`) and merge the results; this does not depend on the entropy `ranking`. For
-spin-resolved entropies use `select_by_spin_entropy`, whose result is an
-`{"alpha": ..., "beta": ...}` mapping, and build each half per channel
+spin-resolved entropies use `select_by_spin_entropy` (import it from
+`aegiss.active_space.entropy_screening`), whose result is an `{"alpha": ..., "beta": ...}` mapping, and build each half per channel
 (`{ch: (win[0], []) for ch, win in screened.items()}`, then `([], win[1])`), as `select_aegiss`
 does. Tune `fraction`, `contribution` or `top_n` on the saved `soe1`
 ([parameters.md](parameters.md#entropy-screening),
