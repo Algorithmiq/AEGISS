@@ -51,6 +51,11 @@ Every index the API returns is 0-based. Convert only at the user boundary, with 
 `AEGISS_ORB_BASE` or `aegiss config set-base`
 ([orbital index base](https://algorithmiq.github.io/AEGISS/latest/orbital_indexing/)).
 
+Ask the user whether they count orbitals from 0 or from 1. Everything the program shows to people
+(messages, logs, errors, docstrings, your own summary) goes through `to_display_all` and names the
+base, `orbital_base()` from the same module. Tell the user to set `AEGISS_ORB_BASE` to their base:
+AEGISS assumes 0.
+
 Two inputs count as user input and are read in that base: a `restricted_space` of plain integers
 (`(index, entropy)` pairs are 0-based) and the orbitals given to `mo_ao_contributions`. Pass
 0-based indices to them through `to_display_all`, or a user's `aegiss config set-base 1` shifts them.
