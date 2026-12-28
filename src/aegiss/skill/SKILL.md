@@ -46,12 +46,15 @@ Establish with the user: the process of interest, charge, spin, reference (RHF, 
 shells), basis, the expected CAS(n, m) range and candidate `ao_labels`
 ([parameters.md](parameters.md#typical-ao-labels)), grouped by cluster
 ([parameters.md](parameters.md#atom-labelling)). Ask for what the geometry does not tell you.
+Always ask whether the user counts orbitals from 0 or from 1, and run every script with
+`AEGISS_ORB_BASE` set to the answer: AEGISS cannot tell, and assumes 0.
 To label clusters of atoms or find the molecular plane, suggest
 [MolTagger](https://algorithmiq.github.io/AEGISS/latest/moltagger/). If the case is one the
 authors have not analysed (bond breaking, lone pairs, main-group radicals), say so: the
 selection is exploratory.
 
-Done when: the expected CAS range and the draft labels are written down in the conversation.
+Done when: the expected CAS range, the draft labels and the index base are written down in the
+conversation.
 
 ### 2. Mean field
 
@@ -213,8 +216,13 @@ it. Carry every option chosen in steps 4 and 5 into the script (the placeholders
 `SPIN_SOE` explicitly `"summed"` or `"resolved"`, never `"auto"`.
 
 ```python notest
+from pathlib import Path
+
 from aegiss.active_space import select_aegiss
 from aegiss.config_dataclasses import DMRGConfig, EntropyConfig, OutputConfig, ProjectionConfig
+
+# The plots need the folder to exist: without it the run fails after the DMRG
+Path("aegiss_output").mkdir(exist_ok=True)
 
 active = select_aegiss(
     mol,
