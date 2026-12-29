@@ -25,7 +25,8 @@ class OutputConfig:
 
     Args:
         saving_folder (str, default './aegiss_output/'):
-            Directory where cube files are written when *save_orb* is ``True``.
+            Directory for the cube files (*save_orb*) and the plots (*save_plots*).
+            ``select_aegiss`` creates it, if it does not exist, before the DMRG run.
         saving_prefix (str, default 'aegiss_selection'):
             Prefix used for output cube file names.
         save_plots (bool, default False):
