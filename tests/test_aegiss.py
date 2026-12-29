@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -28,6 +29,9 @@ from aegiss.config_dataclasses import (
     OutputConfig,
     ProjectionConfig,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 _MODULE = "aegiss.active_space.aegiss"
 
@@ -46,6 +50,12 @@ def _skip_label_check():
     """The mocked ``mf`` has no real basis to check labels against."""
     with patch(f"{_MODULE}._check_ao_labels"):
         yield
+
+
+@pytest.fixture(autouse=True)
+def _run_in_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``select_aegiss`` creates the default, relative ``saving_folder``."""
+    monkeypatch.chdir(tmp_path)
 
 
 @pytest.fixture
@@ -286,6 +296,49 @@ class TestSubsetProjectionRanking:
             )
 
         assert mock_pie.call_args.kwargs["filename"] == "mytest_composition"
+
+    @pytest.mark.parametrize(
+        "output",
+        [
+            {"save_orb": False, "save_plots": True},
+            {"save_orb": True, "save_plots": False},
+            {"save_orb": False, "save_plots": False},
+        ],
+    )
+    def test_saving_folder_is_created_before_the_dmrg(
+        self,
+        tmp_path: Path,
+        mol_mock: MagicMock,
+        mf_mock: MagicMock,
+        dmrg_config: DMRGConfig,
+        entropy_config: EntropyConfig,
+        projection_config_subset: ProjectionConfig,
+        output: dict[str, bool],
+    ) -> None:
+        folder = tmp_path / "missing" / "nested"
+        existed_at_dmrg = []
+
+        def fake_dmrg(*_args: object, **_kwargs: object) -> tuple[float, np.ndarray]:
+            existed_at_dmrg.append(folder.is_dir())
+            return -75.0, np.ones(3)
+
+        with (
+            patch(f"{_MODULE}.run_dmrg_subprocess", side_effect=fake_dmrg),
+            patch(
+                f"{_MODULE}.select_by_ao_projection",
+                side_effect=[np.array([2, 3]), np.array([5])],
+            ),
+        ):
+            select_aegiss(
+                mol_mock,
+                mf_mock,
+                dmrg_config=dmrg_config,
+                entropy_config=entropy_config,
+                projection_config=projection_config_subset,
+                output_config=OutputConfig(saving_folder=str(folder), **output),
+            )
+
+        assert existed_at_dmrg == [any(output.values())]
 
 
 @pytest.mark.usefixtures("pipeline_patches")
