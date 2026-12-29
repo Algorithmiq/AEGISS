@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here.
 
+## 0.4.2 (2026-12-29)
+
+### Fixes
+
+- **active-space:** Create the output folder before the DMRG run ([#189](https://github.com/Algorithmiq/AEGISS/pull/189))
+
 ## 0.4.1 (2026-12-18)
 
 ### Fixes
