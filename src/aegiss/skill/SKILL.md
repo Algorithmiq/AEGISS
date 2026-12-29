@@ -157,7 +157,8 @@ the choice and the reason; with
 Then rerun at the verification bond dimension
 ([parameters.md](parameters.md#bond-dimension)) and compare the sets above τ_E. If that rerun
 reaches the [hand-off limit](parameters.md#hand-off-limit), do not run it: tell the user the
-selection rests on an unverified cheap run, and put the verification in the step 6 script.
+selection rests on an unverified cheap run, and let the step 6 script verify it: it saves the
+entropies too, so don't write a separate script for them.
 
 Done when: the entropies are saved, `margin` is at least the minimum in
 [parameters.md](parameters.md#dmrg-window), and the set above τ_E is unchanged at the
@@ -218,19 +219,19 @@ yes. If yes, follow [comparison.md](comparison.md). If no, go on to step 6.
 If the production run reaches the [hand-off limit](parameters.md#hand-off-limit), write the
 script below with the tuned values, a comment per parameter saying how it was chosen, and the
 expected resources (reference runtimes are under the hand-off limit), then stop. Otherwise run
-it. Carry every option chosen in steps 4 and 5 into the script (the placeholders below), with
-`SPIN_SOE` explicitly `"summed"` or `"resolved"`, never `"auto"`.
+it. Keep the `select_aegiss` call; add your own checks after it. Carry every option chosen in
+steps 4 and 5 into the script (the placeholders below), with `SPIN_SOE` explicitly `"summed"` or
+`"resolved"`, never `"auto"`.
 
 ```python notest
-from pathlib import Path
+import numpy as np
 
 from aegiss.active_space import select_aegiss
 from aegiss.config_dataclasses import DMRGConfig, EntropyConfig, OutputConfig, ProjectionConfig
 
-# The plots need the folder to exist: without it the run fails after the DMRG
-Path("aegiss_output").mkdir(exist_ok=True)
+cheap = np.load("soe1.npy")  # from step 4; loaded first, so a missing file fails before the DMRG
 
-active = select_aegiss(
+active, soe1 = select_aegiss(
     mol,
     mf,
     dmrg_config=DMRGConfig(
@@ -252,9 +253,22 @@ active = select_aegiss(
         basis=PROJECTION_BASIS,
         ranking=PROJECTION_RANKING,
     ),
-    output_config=OutputConfig(saving_folder="./aegiss_output/", save_plots=True),
+    output_config=OutputConfig(
+        saving_folder="./aegiss_output/", save_plots=True, save_entropies=True
+    ),
+    return_entropies=True,
 )
+
+# Verification: the set above τ_E must be the same as in the cheap run of step 4
+hot, hot_cheap = (np.flatnonzero(s >= FRACTION * s.max()) for s in (soe1, cheap))
+print("same set above the threshold as in the cheap run:", np.array_equal(hot, hot_cheap))
+print("margin to the window edge:", min(hot.min(), NCAS - 1 - hot.max()))
 ```
+
+The verification lines are for `fraction_type="r"` with global ranking and spin-summed entropies:
+adapt them as in step 4 for the other cases, and leave out the comparison if the window differs
+from the cheap run's. `save_entropies` writes `aegiss_output/aegiss_selection_entropies.npy`
+right after the DMRG. If the thresholds need to change, repeat step 5 on that file, not the DMRG.
 
 Done when: the production selection is in hand, or the user has the script and knows how to run
 it.

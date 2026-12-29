@@ -7,7 +7,7 @@ stack, a library function.
 
 | Call | Runs DMRG | Returns |
 |---|---|---|
-| `aegiss.active_space.select_aegiss(mol, mf, dmrg_config, entropy_config, projection_config, output_config)` | yes, on every call | active orbital indices |
+| `aegiss.active_space.select_aegiss(mol, mf, dmrg_config, entropy_config, projection_config, output_config)` | yes, on every call | active orbital indices; with `return_entropies=True`, `(active, soe1)` |
 | `aegiss.active_space.select_by_ao_projection(mf, ao_labels, ..., restricted_space=None)` | no | active orbital indices |
 | `aegiss.wavefunction.run_dmrg_subprocess(mf, ncas, nelecas, ...)` | yes | `(energy, soe1)` |
 | `aegiss.utils.get_subspaces_from_cas(mf, ncas, nelecas)` | no | `(occ, virt)` index arrays of the window, the input of the two calls below |
@@ -15,8 +15,9 @@ stack, a library function.
 | `aegiss.active_space.entropy_screening.select_by_spin_entropy(occ, virt, soe1, ...)` | no | `{"alpha": (occ, virt), "beta": (occ, virt)}`, a valid `restricted_space`; for the `(2, ncas)` entropies of `run_dmrg_subprocess(..., spin_resolved=True)` |
 
 To try several thresholds, run DMRG once and screen its `soe1` repeatedly instead of calling
-`select_aegiss` again. Signatures and options:
-[API reference](https://algorithmiq.github.io/AEGISS/latest/api/). Pass every threshold
+`select_aegiss` again. For a long run also set `OutputConfig(save_entropies=True)`, which writes
+`soe1` to `<saving_folder>/<saving_prefix>_entropies.npy` before any later step can fail.
+Signatures and options: [API reference](https://algorithmiq.github.io/AEGISS/latest/api/). Pass every threshold
 explicitly: the values are choices for the system, and `ProjectionConfig` defaults to
 `ranking="subset"`, which a plain `select_by_ao_projection` call does not reproduce (see the
 "Any run" rows of [parameters.md](parameters.md#entropy-screening) and
