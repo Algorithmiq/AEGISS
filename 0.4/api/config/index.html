@@ -3194,7 +3194,8 @@ match the length of <em>ao_labels</em> or be broadcastable to it.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Directory where cube files are written when <em>save_orb</em> is <code>True</code>.</p>
+                <p>Directory for the cube files (<em>save_orb</em>) and the plots (<em>save_plots</em>).
+<code>select_aegiss</code> creates it, if it does not exist, before the DMRG run.</p>
               </div>
             </td>
             <td>
@@ -3300,43 +3301,45 @@ orbitals (restricted references only).</p>
 <span class="normal"><a href="#__codelineno-0-55">55</a></span>
 <span class="normal"><a href="#__codelineno-0-56">56</a></span>
 <span class="normal"><a href="#__codelineno-0-57">57</a></span>
-<span class="normal"><a href="#__codelineno-0-58">58</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#__codelineno-0-59">59</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-22" name="__codelineno-0-22"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <a id="__codelineno-0-23" name="__codelineno-0-23"></a><span class="k">class</span><span class="w"> </span><span class="nc">OutputConfig</span><span class="p">:</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Configuration dataclass for AEGISS output options.</span>
 <a id="__codelineno-0-25" name="__codelineno-0-25"></a>
 <a id="__codelineno-0-26" name="__codelineno-0-26"></a><span class="sd">    Args:</span>
 <a id="__codelineno-0-27" name="__codelineno-0-27"></a><span class="sd">        saving_folder (str, default &#39;./aegiss_output/&#39;):</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">            Directory where cube files are written when *save_orb* is ``True``.</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">        saving_prefix (str, default &#39;aegiss_selection&#39;):</span>
-<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">            Prefix used for output cube file names.</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">        save_plots (bool, default False):</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">            Whether to generate and save diagnostic plots: the SOE heatmap and</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">            TH plot (spin-summed entropies only), the AO-contribution heatmaps of</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">            the projection step, and the AO pie chart of the final active</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">            orbitals (restricted references only).</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">        save_orb (bool, default True):</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">            Write cube files for the entropy-screened and final active orbitals.</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39"></a>
-<a id="__codelineno-0-40" name="__codelineno-0-40"></a>    <span class="n">saving_folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;./aegiss_output/&quot;</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41"></a>    <span class="n">saving_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;aegiss_selection&quot;</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42"></a>    <span class="n">save_orb</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43"></a>    <span class="n">save_plots</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-<a id="__codelineno-0-44" name="__codelineno-0-44"></a>
-<a id="__codelineno-0-45" name="__codelineno-0-45"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate the configuration parameters.</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47"></a>
-<a id="__codelineno-0-48" name="__codelineno-0-48"></a><span class="sd">        Raises:</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">            ValueError: If any of the parameters are out of their expected ranges or have invalid values.</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">        &quot;&quot;&quot;</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">saving_folder</span><span class="p">:</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53"></a>                <span class="s2">&quot;OutputConfig: `saving_folder` must be a non-empty string.&quot;</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54"></a>            <span class="p">)</span>
-<a id="__codelineno-0-55" name="__codelineno-0-55"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">saving_prefix</span><span class="p">:</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57"></a>                <span class="s2">&quot;OutputConfig: `saving_prefix` must be a non-empty string.&quot;</span>
-<a id="__codelineno-0-58" name="__codelineno-0-58"></a>            <span class="p">)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28"></a><span class="sd">            Directory for the cube files (*save_orb*) and the plots (*save_plots*).</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29"></a><span class="sd">            ``select_aegiss`` creates it, if it does not exist, before the DMRG run.</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30"></a><span class="sd">        saving_prefix (str, default &#39;aegiss_selection&#39;):</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31"></a><span class="sd">            Prefix used for output cube file names.</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32"></a><span class="sd">        save_plots (bool, default False):</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33"></a><span class="sd">            Whether to generate and save diagnostic plots: the SOE heatmap and</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34"></a><span class="sd">            TH plot (spin-summed entropies only), the AO-contribution heatmaps of</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35"></a><span class="sd">            the projection step, and the AO pie chart of the final active</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36"></a><span class="sd">            orbitals (restricted references only).</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37"></a><span class="sd">        save_orb (bool, default True):</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38"></a><span class="sd">            Write cube files for the entropy-screened and final active orbitals.</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40"></a>
+<a id="__codelineno-0-41" name="__codelineno-0-41"></a>    <span class="n">saving_folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;./aegiss_output/&quot;</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42"></a>    <span class="n">saving_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;aegiss_selection&quot;</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43"></a>    <span class="n">save_orb</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44"></a>    <span class="n">save_plots</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47"></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate the configuration parameters.</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48"></a>
+<a id="__codelineno-0-49" name="__codelineno-0-49"></a><span class="sd">        Raises:</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50"></a><span class="sd">            ValueError: If any of the parameters are out of their expected ranges or have invalid values.</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51"></a><span class="sd">        &quot;&quot;&quot;</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">saving_folder</span><span class="p">:</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54"></a>                <span class="s2">&quot;OutputConfig: `saving_folder` must be a non-empty string.&quot;</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55"></a>            <span class="p">)</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">saving_prefix</span><span class="p">:</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58"></a>                <span class="s2">&quot;OutputConfig: `saving_prefix` must be a non-empty string.&quot;</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59"></a>            <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 

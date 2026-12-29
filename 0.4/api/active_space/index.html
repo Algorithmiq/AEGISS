@@ -2134,7 +2134,10 @@ of the projection basis. This is checked before the DMRG run.</p>
 <span class="normal"><a href="#__codelineno-0-448">448</a></span>
 <span class="normal"><a href="#__codelineno-0-449">449</a></span>
 <span class="normal"><a href="#__codelineno-0-450">450</a></span>
-<span class="normal"><a href="#__codelineno-0-451">451</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-355" name="__codelineno-0-355"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_aegiss</span><span class="p">(</span>
+<span class="normal"><a href="#__codelineno-0-451">451</a></span>
+<span class="normal"><a href="#__codelineno-0-452">452</a></span>
+<span class="normal"><a href="#__codelineno-0-453">453</a></span>
+<span class="normal"><a href="#__codelineno-0-454">454</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-355" name="__codelineno-0-355"></a><span class="k">def</span><span class="w"> </span><span class="nf">select_aegiss</span><span class="p">(</span>
 <a id="__codelineno-0-356" name="__codelineno-0-356"></a>    <span class="n">mol</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <a id="__codelineno-0-357" name="__codelineno-0-357"></a>    <span class="n">mf</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <a id="__codelineno-0-358" name="__codelineno-0-358"></a>    <span class="n">dmrg_config</span><span class="p">:</span> <span class="n">DMRGConfig</span><span class="p">,</span>
@@ -2182,55 +2185,58 @@ of the projection basis. This is checked before the DMRG run.</p>
 <a id="__codelineno-0-400" name="__codelineno-0-400"></a>    <span class="n">active_orbs</span><span class="p">,</span> <span class="n">virt_orbs</span> <span class="o">=</span> <span class="n">get_subspaces_from_cas</span><span class="p">(</span>
 <a id="__codelineno-0-401" name="__codelineno-0-401"></a>        <span class="n">mf</span><span class="p">,</span> <span class="n">ncas</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">ncas</span><span class="p">,</span> <span class="n">nelecas</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">nelecas</span>
 <a id="__codelineno-0-402" name="__codelineno-0-402"></a>    <span class="p">)</span>
-<a id="__codelineno-0-403" name="__codelineno-0-403"></a>    <span class="n">spin_resolved</span> <span class="o">=</span> <span class="n">dmrg_config</span><span class="o">.</span><span class="n">spin_resolved</span><span class="p">()</span>
-<a id="__codelineno-0-404" name="__codelineno-0-404"></a>    <span class="n">_energy</span><span class="p">,</span> <span class="n">soe1</span> <span class="o">=</span> <span class="n">run_dmrg_subprocess</span><span class="p">(</span>
-<a id="__codelineno-0-405" name="__codelineno-0-405"></a>        <span class="n">mf</span><span class="p">,</span>
-<a id="__codelineno-0-406" name="__codelineno-0-406"></a>        <span class="n">ncas</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">ncas</span><span class="p">,</span>
-<a id="__codelineno-0-407" name="__codelineno-0-407"></a>        <span class="n">nelecas</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">nelecas</span><span class="p">,</span>
-<a id="__codelineno-0-408" name="__codelineno-0-408"></a>        <span class="n">symm_type</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">symm_type</span><span class="p">,</span>
-<a id="__codelineno-0-409" name="__codelineno-0-409"></a>        <span class="n">max_bond_dim</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">max_bond_dim</span><span class="p">,</span>
-<a id="__codelineno-0-410" name="__codelineno-0-410"></a>        <span class="n">verbosity</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">verbosity</span><span class="p">,</span>
-<a id="__codelineno-0-411" name="__codelineno-0-411"></a>        <span class="n">unrestricted</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">unrestricted</span><span class="p">,</span>
-<a id="__codelineno-0-412" name="__codelineno-0-412"></a>        <span class="n">reorder</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">reorder</span><span class="p">,</span>
-<a id="__codelineno-0-413" name="__codelineno-0-413"></a>        <span class="n">spin_resolved</span><span class="o">=</span><span class="n">spin_resolved</span><span class="p">,</span>
-<a id="__codelineno-0-414" name="__codelineno-0-414"></a>    <span class="p">)</span>
-<a id="__codelineno-0-415" name="__codelineno-0-415"></a>    <span class="n">_maybe_plot_soe</span><span class="p">(</span><span class="n">output_config</span><span class="p">,</span> <span class="n">active_orbs</span><span class="p">,</span> <span class="n">virt_orbs</span><span class="p">,</span> <span class="n">soe1</span><span class="p">)</span>
-<a id="__codelineno-0-416" name="__codelineno-0-416"></a>
-<a id="__codelineno-0-417" name="__codelineno-0-417"></a>    <span class="n">screened</span> <span class="o">=</span> <span class="n">_screen_by_entropy</span><span class="p">(</span>
-<a id="__codelineno-0-418" name="__codelineno-0-418"></a>        <span class="n">entropy_config</span><span class="p">,</span>
-<a id="__codelineno-0-419" name="__codelineno-0-419"></a>        <span class="n">active_orbs</span><span class="p">,</span>
-<a id="__codelineno-0-420" name="__codelineno-0-420"></a>        <span class="n">virt_orbs</span><span class="p">,</span>
-<a id="__codelineno-0-421" name="__codelineno-0-421"></a>        <span class="n">soe1</span><span class="p">,</span>
-<a id="__codelineno-0-422" name="__codelineno-0-422"></a>        <span class="n">spin_resolved</span><span class="o">=</span><span class="n">spin_resolved</span><span class="p">,</span>
-<a id="__codelineno-0-423" name="__codelineno-0-423"></a>    <span class="p">)</span>
-<a id="__codelineno-0-424" name="__codelineno-0-424"></a>    <span class="k">if</span> <span class="n">_screening_empty</span><span class="p">(</span><span class="n">screened</span><span class="p">):</span>
-<a id="__codelineno-0-425" name="__codelineno-0-425"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-<a id="__codelineno-0-426" name="__codelineno-0-426"></a>            <span class="s2">&quot;No orbitals passed the entropy screening step. Consider adjusting the &quot;</span>
-<a id="__codelineno-0-427" name="__codelineno-0-427"></a>            <span class="s2">&quot;EntropyConfig.fraction or using &#39;global&#39; ranking for a more inclusive selection.&quot;</span>
-<a id="__codelineno-0-428" name="__codelineno-0-428"></a>        <span class="p">)</span>
-<a id="__codelineno-0-429" name="__codelineno-0-429"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
-<a id="__codelineno-0-430" name="__codelineno-0-430"></a>
-<a id="__codelineno-0-431" name="__codelineno-0-431"></a>    <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_orb</span><span class="p">:</span>
-<a id="__codelineno-0-432" name="__codelineno-0-432"></a>        <span class="n">_save_entropy_orbitals</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">mf</span><span class="p">,</span> <span class="n">screened</span><span class="p">,</span> <span class="n">output_config</span><span class="p">)</span>
+<a id="__codelineno-0-403" name="__codelineno-0-403"></a>    <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_orb</span> <span class="ow">or</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_plots</span><span class="p">:</span>
+<a id="__codelineno-0-404" name="__codelineno-0-404"></a>        <span class="c1"># Before the DMRG, so that an unusable folder does not cost a long run.</span>
+<a id="__codelineno-0-405" name="__codelineno-0-405"></a>        <span class="n">Path</span><span class="p">(</span><span class="n">output_config</span><span class="o">.</span><span class="n">saving_folder</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-406" name="__codelineno-0-406"></a>    <span class="n">spin_resolved</span> <span class="o">=</span> <span class="n">dmrg_config</span><span class="o">.</span><span class="n">spin_resolved</span><span class="p">()</span>
+<a id="__codelineno-0-407" name="__codelineno-0-407"></a>    <span class="n">_energy</span><span class="p">,</span> <span class="n">soe1</span> <span class="o">=</span> <span class="n">run_dmrg_subprocess</span><span class="p">(</span>
+<a id="__codelineno-0-408" name="__codelineno-0-408"></a>        <span class="n">mf</span><span class="p">,</span>
+<a id="__codelineno-0-409" name="__codelineno-0-409"></a>        <span class="n">ncas</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">ncas</span><span class="p">,</span>
+<a id="__codelineno-0-410" name="__codelineno-0-410"></a>        <span class="n">nelecas</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">nelecas</span><span class="p">,</span>
+<a id="__codelineno-0-411" name="__codelineno-0-411"></a>        <span class="n">symm_type</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">symm_type</span><span class="p">,</span>
+<a id="__codelineno-0-412" name="__codelineno-0-412"></a>        <span class="n">max_bond_dim</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">max_bond_dim</span><span class="p">,</span>
+<a id="__codelineno-0-413" name="__codelineno-0-413"></a>        <span class="n">verbosity</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">verbosity</span><span class="p">,</span>
+<a id="__codelineno-0-414" name="__codelineno-0-414"></a>        <span class="n">unrestricted</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">unrestricted</span><span class="p">,</span>
+<a id="__codelineno-0-415" name="__codelineno-0-415"></a>        <span class="n">reorder</span><span class="o">=</span><span class="n">dmrg_config</span><span class="o">.</span><span class="n">reorder</span><span class="p">,</span>
+<a id="__codelineno-0-416" name="__codelineno-0-416"></a>        <span class="n">spin_resolved</span><span class="o">=</span><span class="n">spin_resolved</span><span class="p">,</span>
+<a id="__codelineno-0-417" name="__codelineno-0-417"></a>    <span class="p">)</span>
+<a id="__codelineno-0-418" name="__codelineno-0-418"></a>    <span class="n">_maybe_plot_soe</span><span class="p">(</span><span class="n">output_config</span><span class="p">,</span> <span class="n">active_orbs</span><span class="p">,</span> <span class="n">virt_orbs</span><span class="p">,</span> <span class="n">soe1</span><span class="p">)</span>
+<a id="__codelineno-0-419" name="__codelineno-0-419"></a>
+<a id="__codelineno-0-420" name="__codelineno-0-420"></a>    <span class="n">screened</span> <span class="o">=</span> <span class="n">_screen_by_entropy</span><span class="p">(</span>
+<a id="__codelineno-0-421" name="__codelineno-0-421"></a>        <span class="n">entropy_config</span><span class="p">,</span>
+<a id="__codelineno-0-422" name="__codelineno-0-422"></a>        <span class="n">active_orbs</span><span class="p">,</span>
+<a id="__codelineno-0-423" name="__codelineno-0-423"></a>        <span class="n">virt_orbs</span><span class="p">,</span>
+<a id="__codelineno-0-424" name="__codelineno-0-424"></a>        <span class="n">soe1</span><span class="p">,</span>
+<a id="__codelineno-0-425" name="__codelineno-0-425"></a>        <span class="n">spin_resolved</span><span class="o">=</span><span class="n">spin_resolved</span><span class="p">,</span>
+<a id="__codelineno-0-426" name="__codelineno-0-426"></a>    <span class="p">)</span>
+<a id="__codelineno-0-427" name="__codelineno-0-427"></a>    <span class="k">if</span> <span class="n">_screening_empty</span><span class="p">(</span><span class="n">screened</span><span class="p">):</span>
+<a id="__codelineno-0-428" name="__codelineno-0-428"></a>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+<a id="__codelineno-0-429" name="__codelineno-0-429"></a>            <span class="s2">&quot;No orbitals passed the entropy screening step. Consider adjusting the &quot;</span>
+<a id="__codelineno-0-430" name="__codelineno-0-430"></a>            <span class="s2">&quot;EntropyConfig.fraction or using &#39;global&#39; ranking for a more inclusive selection.&quot;</span>
+<a id="__codelineno-0-431" name="__codelineno-0-431"></a>        <span class="p">)</span>
+<a id="__codelineno-0-432" name="__codelineno-0-432"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 <a id="__codelineno-0-433" name="__codelineno-0-433"></a>
-<a id="__codelineno-0-434" name="__codelineno-0-434"></a>    <span class="n">base_path</span> <span class="o">=</span> <span class="p">(</span>
-<a id="__codelineno-0-435" name="__codelineno-0-435"></a>        <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">output_config</span><span class="o">.</span><span class="n">saving_folder</span><span class="p">)</span> <span class="o">/</span> <span class="n">output_config</span><span class="o">.</span><span class="n">saving_prefix</span><span class="p">)</span>
-<a id="__codelineno-0-436" name="__codelineno-0-436"></a>        <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_plots</span>
-<a id="__codelineno-0-437" name="__codelineno-0-437"></a>        <span class="k">else</span> <span class="kc">None</span>
-<a id="__codelineno-0-438" name="__codelineno-0-438"></a>    <span class="p">)</span>
-<a id="__codelineno-0-439" name="__codelineno-0-439"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-<a id="__codelineno-0-440" name="__codelineno-0-440"></a>        <span class="s2">&quot;Ranking orbitals for AO projection based on </span><span class="si">%s</span><span class="s2"> contribution.&quot;</span><span class="p">,</span>
-<a id="__codelineno-0-441" name="__codelineno-0-441"></a>        <span class="n">projection_config</span><span class="o">.</span><span class="n">ranking</span><span class="p">,</span>
-<a id="__codelineno-0-442" name="__codelineno-0-442"></a>    <span class="p">)</span>
-<a id="__codelineno-0-443" name="__codelineno-0-443"></a>    <span class="n">passes</span> <span class="o">=</span> <span class="n">_ao_projection_passes</span><span class="p">(</span><span class="n">screened</span><span class="p">,</span> <span class="n">projection_config</span><span class="o">.</span><span class="n">ranking</span><span class="p">)</span>
-<a id="__codelineno-0-444" name="__codelineno-0-444"></a>    <span class="n">active_indices</span> <span class="o">=</span> <span class="n">_collect_active_indices</span><span class="p">(</span><span class="n">mf</span><span class="p">,</span> <span class="n">projection_config</span><span class="p">,</span> <span class="n">passes</span><span class="p">,</span> <span class="n">base_path</span><span class="p">)</span>
-<a id="__codelineno-0-445" name="__codelineno-0-445"></a>
-<a id="__codelineno-0-446" name="__codelineno-0-446"></a>    <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_orb</span><span class="p">:</span>
-<a id="__codelineno-0-447" name="__codelineno-0-447"></a>        <span class="n">_save_active_orbitals</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">mf</span><span class="p">,</span> <span class="n">active_indices</span><span class="p">,</span> <span class="n">output_config</span><span class="p">)</span>
-<a id="__codelineno-0-448" name="__codelineno-0-448"></a>    <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_plots</span><span class="p">:</span>
-<a id="__codelineno-0-449" name="__codelineno-0-449"></a>        <span class="n">_plot_active</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">mf</span><span class="p">,</span> <span class="n">active_indices</span><span class="p">,</span> <span class="n">projection_config</span><span class="p">,</span> <span class="n">output_config</span><span class="p">)</span>
-<a id="__codelineno-0-450" name="__codelineno-0-450"></a>
-<a id="__codelineno-0-451" name="__codelineno-0-451"></a>    <span class="k">return</span> <span class="n">active_indices</span>
+<a id="__codelineno-0-434" name="__codelineno-0-434"></a>    <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_orb</span><span class="p">:</span>
+<a id="__codelineno-0-435" name="__codelineno-0-435"></a>        <span class="n">_save_entropy_orbitals</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">mf</span><span class="p">,</span> <span class="n">screened</span><span class="p">,</span> <span class="n">output_config</span><span class="p">)</span>
+<a id="__codelineno-0-436" name="__codelineno-0-436"></a>
+<a id="__codelineno-0-437" name="__codelineno-0-437"></a>    <span class="n">base_path</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-0-438" name="__codelineno-0-438"></a>        <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">output_config</span><span class="o">.</span><span class="n">saving_folder</span><span class="p">)</span> <span class="o">/</span> <span class="n">output_config</span><span class="o">.</span><span class="n">saving_prefix</span><span class="p">)</span>
+<a id="__codelineno-0-439" name="__codelineno-0-439"></a>        <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_plots</span>
+<a id="__codelineno-0-440" name="__codelineno-0-440"></a>        <span class="k">else</span> <span class="kc">None</span>
+<a id="__codelineno-0-441" name="__codelineno-0-441"></a>    <span class="p">)</span>
+<a id="__codelineno-0-442" name="__codelineno-0-442"></a>    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+<a id="__codelineno-0-443" name="__codelineno-0-443"></a>        <span class="s2">&quot;Ranking orbitals for AO projection based on </span><span class="si">%s</span><span class="s2"> contribution.&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-444" name="__codelineno-0-444"></a>        <span class="n">projection_config</span><span class="o">.</span><span class="n">ranking</span><span class="p">,</span>
+<a id="__codelineno-0-445" name="__codelineno-0-445"></a>    <span class="p">)</span>
+<a id="__codelineno-0-446" name="__codelineno-0-446"></a>    <span class="n">passes</span> <span class="o">=</span> <span class="n">_ao_projection_passes</span><span class="p">(</span><span class="n">screened</span><span class="p">,</span> <span class="n">projection_config</span><span class="o">.</span><span class="n">ranking</span><span class="p">)</span>
+<a id="__codelineno-0-447" name="__codelineno-0-447"></a>    <span class="n">active_indices</span> <span class="o">=</span> <span class="n">_collect_active_indices</span><span class="p">(</span><span class="n">mf</span><span class="p">,</span> <span class="n">projection_config</span><span class="p">,</span> <span class="n">passes</span><span class="p">,</span> <span class="n">base_path</span><span class="p">)</span>
+<a id="__codelineno-0-448" name="__codelineno-0-448"></a>
+<a id="__codelineno-0-449" name="__codelineno-0-449"></a>    <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_orb</span><span class="p">:</span>
+<a id="__codelineno-0-450" name="__codelineno-0-450"></a>        <span class="n">_save_active_orbitals</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">mf</span><span class="p">,</span> <span class="n">active_indices</span><span class="p">,</span> <span class="n">output_config</span><span class="p">)</span>
+<a id="__codelineno-0-451" name="__codelineno-0-451"></a>    <span class="k">if</span> <span class="n">output_config</span><span class="o">.</span><span class="n">save_plots</span><span class="p">:</span>
+<a id="__codelineno-0-452" name="__codelineno-0-452"></a>        <span class="n">_plot_active</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">mf</span><span class="p">,</span> <span class="n">active_indices</span><span class="p">,</span> <span class="n">projection_config</span><span class="p">,</span> <span class="n">output_config</span><span class="p">)</span>
+<a id="__codelineno-0-453" name="__codelineno-0-453"></a>
+<a id="__codelineno-0-454" name="__codelineno-0-454"></a>    <span class="k">return</span> <span class="n">active_indices</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
