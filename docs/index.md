@@ -143,6 +143,34 @@ active_indices = select_aegiss(
 )
 ```
 
+### Trying other thresholds
+
+The DMRG run takes most of the time, and the thresholds don't affect it. Keep its entropies, and
+screen them again instead of calling `select_aegiss` for every threshold:
+
+- `select_aegiss(..., return_entropies=True)` returns `(active_indices, entropies)`;
+- `OutputConfig(save_entropies=True)` writes them to `<saving_prefix>_entropies.npy` in
+  `saving_folder`, right after the DMRG run. Use it for long runs: the file is there even if a
+  later step fails.
+
+```{.python notest}
+import numpy as np
+
+from aegiss.active_space import select_by_ao_projection, select_by_entropy
+from aegiss.utils import get_subspaces_from_cas
+
+entropies = np.load("orbs/aegiss_selection_entropies.npy")
+occ, virt = get_subspaces_from_cas(mf, ncas=20, nelecas=20)  # the window of the DMRG run
+screened = select_by_entropy(occ, virt, entropies, fraction=0.2, fraction_type="r", ranking="global")
+active_indices = select_by_ao_projection(
+    mf, ao_labels=["C 2pz"], contribution=0.5, restricted_space=screened
+)
+```
+
+This projects the occupied and virtual orbitals together, like
+`ProjectionConfig(ranking="global")`. For spin-resolved entropies use
+[`select_by_spin_entropy`](api/active_space.md) instead of `select_by_entropy`.
+
 ## Where to go next
 
 | | |

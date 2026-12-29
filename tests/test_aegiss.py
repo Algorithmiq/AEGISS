@@ -16,7 +16,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Literal
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -302,6 +302,7 @@ class TestSubsetProjectionRanking:
         [
             {"save_orb": False, "save_plots": True},
             {"save_orb": True, "save_plots": False},
+            {"save_orb": False, "save_entropies": True},
             {"save_orb": False, "save_plots": False},
         ],
     )
@@ -642,6 +643,122 @@ class TestEntropyScreeningEarlyReturn:
         mock_proj.assert_called_once()
         assert mock_proj.call_args.kwargs["restricted_space"] == [(2, 0.8)]
         assert list(result) == [2]
+
+
+class TestEntropies:
+    """The entropies of the DMRG window: ``return_entropies`` and ``save_entropies``."""
+
+    _SOE1 = np.array([1.0, 0.5, 0.05])
+
+    @pytest.fixture(autouse=True)
+    def _pipeline(self):
+        with (
+            patch(
+                f"{_MODULE}.get_subspaces_from_cas",
+                return_value=(np.array([2, 3]), np.array([5])),
+            ),
+            patch(
+                f"{_MODULE}.run_dmrg_subprocess", return_value=(-75.0, self._SOE1)
+            ) as self.dmrg,
+            patch(
+                f"{_MODULE}.select_by_ao_projection", return_value=np.array([2, 3])
+            ) as self.projection,
+        ):
+            yield
+
+    def _select(
+        self,
+        mol: MagicMock,
+        mf: MagicMock,
+        *,
+        entropy_config: EntropyConfig | None = None,
+        spin_soe: Literal["auto", "summed", "resolved"] = "auto",
+        output_config: OutputConfig | None = None,
+        **kwargs: Any,
+    ) -> Any:
+        return select_aegiss(
+            mol,
+            mf,
+            dmrg_config=DMRGConfig(
+                ncas=4, nelecas=4, symm_type="SZ", spin_soe=spin_soe
+            ),
+            entropy_config=entropy_config or EntropyConfig(),
+            projection_config=ProjectionConfig(ao_labels=["C 2pz"], ranking="global"),
+            output_config=output_config or OutputConfig(save_orb=False),
+            **kwargs,
+        )
+
+    def test_returned_for_the_whole_window(
+        self, mol_mock: MagicMock, mf_mock: MagicMock
+    ) -> None:
+        # the last orbital is below the default threshold, its entropy is returned too
+        active, entropies = self._select(mol_mock, mf_mock, return_entropies=True)
+        assert active.tolist() == [2, 3]
+        np.testing.assert_array_equal(entropies, self._SOE1)
+
+    def test_returned_when_no_orbital_passes_the_screening(
+        self, mol_mock: MagicMock, mf_mock: MagicMock
+    ) -> None:
+        active, entropies = self._select(
+            mol_mock,
+            mf_mock,
+            entropy_config=EntropyConfig(fraction=2.0, fraction_type="a"),
+            return_entropies=True,
+        )
+        assert active.size == 0
+        np.testing.assert_array_equal(entropies, self._SOE1)
+        self.projection.assert_not_called()
+
+    def test_spin_resolved(
+        self, tmp_path: Path, mol_mock: MagicMock, mf_mock: MagicMock
+    ) -> None:
+        soe1 = np.array([[1.0, 0.5, 0.05], [0.9, 0.4, 0.3]])
+        self.dmrg.return_value = (-75.0, soe1)
+        split = {"alpha": np.array([2, 3]), "beta": np.array([2, 5])}
+        self.projection.return_value = split
+        active, entropies = self._select(
+            mol_mock,
+            mf_mock,
+            spin_soe="resolved",
+            output_config=OutputConfig(
+                saving_folder=str(tmp_path), save_orb=False, save_entropies=True
+            ),
+            return_entropies=True,
+        )
+        assert {ch: idx.tolist() for ch, idx in active.items()} == {
+            "alpha": [2, 3],
+            "beta": [2, 5],
+        }
+        np.testing.assert_array_equal(entropies, soe1)
+        np.testing.assert_array_equal(
+            np.load(tmp_path / "aegiss_selection_entropies.npy"), soe1
+        )
+
+    def test_off_by_default(
+        self, tmp_path: Path, mol_mock: MagicMock, mf_mock: MagicMock
+    ) -> None:
+        active = self._select(mol_mock, mf_mock)
+        assert isinstance(active, np.ndarray)
+        assert not list(tmp_path.rglob("*.npy"))
+
+    def test_saved_before_a_later_step_fails(
+        self, tmp_path: Path, mol_mock: MagicMock, mf_mock: MagicMock
+    ) -> None:
+        output_config = OutputConfig(
+            saving_folder=str(tmp_path / "out"),
+            saving_prefix="mytest",
+            save_orb=False,
+            save_plots=True,
+            save_entropies=True,
+        )
+        with (
+            patch(f"{_MODULE}._make_soe_plots", side_effect=RuntimeError("plot")),
+            pytest.raises(RuntimeError, match="plot"),
+        ):
+            self._select(mol_mock, mf_mock, output_config=output_config)
+        np.testing.assert_array_equal(
+            np.load(tmp_path / "out" / "mytest_entropies.npy"), self._SOE1
+        )
 
 
 class TestDefaultEntropyRanking:

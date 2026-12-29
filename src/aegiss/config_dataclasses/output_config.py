@@ -25,10 +25,11 @@ class OutputConfig:
 
     Args:
         saving_folder (str, default './aegiss_output/'):
-            Directory for the cube files (*save_orb*) and the plots (*save_plots*).
+            Directory for the cube files (*save_orb*), the plots (*save_plots*) and
+            the entropies (*save_entropies*).
             ``select_aegiss`` creates it, if it does not exist, before the DMRG run.
         saving_prefix (str, default 'aegiss_selection'):
-            Prefix used for output cube file names.
+            Prefix used for output file names.
         save_plots (bool, default False):
             Whether to generate and save diagnostic plots: the SOE heatmap and
             TH plot (spin-summed entropies only), the AO-contribution heatmaps of
@@ -36,12 +37,18 @@ class OutputConfig:
             orbitals (restricted references only).
         save_orb (bool, default True):
             Write cube files for the entropy-screened and final active orbitals.
+        save_entropies (bool, default False):
+            Write the single-orbital entropies of the DMRG window to
+            ``<saving_prefix>_entropies.npy``, right after the DMRG run, so that
+            they survive a failure in a later step. ``np.load`` gives the array
+            that ``select_aegiss(..., return_entropies=True)`` returns.
     """
 
     saving_folder: str = "./aegiss_output/"
     saving_prefix: str = "aegiss_selection"
     save_orb: bool = True
     save_plots: bool = False
+    save_entropies: bool = False
 
     def __post_init__(self) -> None:
         """Validate the configuration parameters.
