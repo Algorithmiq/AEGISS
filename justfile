@@ -72,7 +72,7 @@ coverage-combine +DIRS:
     uv run --no-sync coverage report || status=$?
     exit $status
 
-# Run the Python code blocks of README.md and docs/ in a scratch directory (they write files).
+# Run the Python code blocks of README.md, docs/ and the agent skill in a scratch directory (they write files).
 doctest:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -82,7 +82,7 @@ doctest:
     uv run --project "$root" --no-sync pytest --markdown-docs --markdown-docs-syntax=superfences \
         -p no:cacheprovider --rootdir "$root" -c "$root/pyproject.toml" \
         --ignore="$root/docs/scripts" --ignore="$root/docs/tutorials" --ignore="$root/docs/developer-guide" \
-        "$root/README.md" "$root/docs"
+        "$root/README.md" "$root/docs" "$root/src/aegiss/skill"
 
 # Run the examples in a scratch directory (they write files).
 example:
