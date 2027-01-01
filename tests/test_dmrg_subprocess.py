@@ -207,6 +207,26 @@ class TestRunDmrgSubprocessUnrestrictedDispatch:
 
 
 @pytest.mark.usefixtures("mocked_run_dmrg_subprocess")
+class TestRunDmrgSubprocessReorder:
+    """Only the Fiedler order, which can end in an excited state, logs a warning."""
+
+    @pytest.mark.parametrize("symm_type", ["SZ", "SU2"])
+    @pytest.mark.parametrize(
+        ("kwargs", "warns"),
+        [
+            ({"reorder": "fiedler"}, True),
+            ({"reorder": "noreorder"}, False),
+            ({}, False),
+        ],
+    )
+    def test_warning(self, caplog, symm_type, kwargs, warns) -> None:
+        run_dmrg_subprocess(
+            mf=None, ncas=_NCAS, nelecas=2, symm_type=symm_type, **kwargs
+        )
+        assert ("can converge to an excited state" in caplog.text) is warns
+
+
+@pytest.mark.usefixtures("mocked_run_dmrg_subprocess")
 class TestRunDmrgSubprocessEnvVars:
     """Environment variable handling for the subprocess backend."""
 

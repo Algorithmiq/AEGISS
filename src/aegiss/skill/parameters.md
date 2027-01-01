@@ -12,7 +12,7 @@ another: thresholds are not transferable.
 | UHF reference | Check ⟨S²⟩ before the DMRG: the deviation from S(S+1) must be at most 10% of S(S+1). Beyond that, flag it to the user instead of continuing silently. | Spin contamination of the UHF orbitals carries into the entropies. |
 | Spin-summed or spin-resolved entropies | Follow [the guidance on UHF references](https://algorithmiq.github.io/AEGISS/latest/uhf/#which-to-use). Spin-resolved needs `symm_type="SZ"`. | The criteria are on that page. |
 | Many low-lying virtuals of little importance (Rydberg-like or diffuse functions in a large basis) | Start from natural orbitals (NOs). | Canonical virtuals with little correlation sit just above the LUMO and fill the window; NOs carry almost no occupation there and move them down the list. |
-| Canonical window would approach about 100 orbitals | Use NOs together with `reorder="fiedler"`, with a smaller window. | NOs concentrate the correlation in fewer orbitals, so a smaller window covers the same physics and the DMRG is cheaper. |
+| Canonical window would approach about 100 orbitals | Use NOs with a smaller window. The authors combine them with `reorder="fiedler"`: see the rule on it under [DMRG window](#dmrg-window). | NOs concentrate the correlation in fewer orbitals, so a smaller window covers the same physics and the DMRG is cheaper. |
 | Canonical RHF is known beforehand to be a poor reference | Use NOs from a correlated method (the paper uses MP2). | They adapt better to the correlation than canonical RHF orbitals. |
 | Localized orbitals | Do not use them as input. | They have no orbital energies, so the index window is no longer a Fermi-level window, and there is no workaround yet. |
 | Cheap steps in a smaller basis | Do it only if the basis is much smaller; the saving is otherwise small. Redo the final selection in the production basis. | The DMRG dominates the cost and its cost is set by the window size. The setup (labels, thresholds) carries over, but orbital indices change with the basis, so the final selection does not. |
@@ -29,7 +29,7 @@ another: thresholds are not transferable.
 | Margin smaller than 3 | Widen the window by about 5 orbitals on the crowded side and rerun the DMRG. | The entropy ranking is only meaningful for orbitals well inside the window. |
 | Closed-shell RHF | `symm_type="SU2"`. | Cheaper at equal accuracy. |
 | UHF, spin-resolved entropies, or any open-shell case with per-spin data | `symm_type="SZ"` (the library default). | UHF and spin-resolved entropies require it. |
-| Large window, or poor convergence at a given bond dimension | Use `reorder="fiedler"`. | Authors' guideline: reordering shortens the interaction range along the DMRG chain, which helps large windows converge. |
+| Large window, or poor convergence at a given bond dimension | Try `reorder="fiedler"`, but never on its own: run `reorder="noreorder"` with the same settings too, and use the run with the lower energy. | Authors' guideline: reordering shortens the interaction range along the DMRG chain, which helps large windows converge. But block2 can then converge to an excited state, whose entropies are wrong for the ground state, with either `symm_type` and even at a bond dimension that should be exact ([issue #205](https://github.com/Algorithmiq/AEGISS/issues/205)). |
 
 ## Bond dimension
 
