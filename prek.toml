@@ -118,7 +118,7 @@ hooks = [
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
 # uv version.
-rev = "0.13.10"
+rev = "0.14.0"
 hooks = [{ id = "uv-lock" }]
 
 [[repos]]
@@ -150,7 +150,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/shellcheck-py/shellcheck-py"
-rev = "v0.11.0.1-1"
+rev = "v0.12.0.1"
 hooks = [{ id = "shellcheck", args = ["--severity=warning"] }]
 
 [[repos]]
@@ -159,7 +159,7 @@ rev = "v1.7.12.25"
 hooks = [
     # actionlint runs shellcheck on the run: blocks when it finds it in the environment.
     # Keep the version in line with the shellcheck hook above.
-    { id = "actionlint", additional_dependencies = ["shellcheck-py==0.11.0.1"] },
+    { id = "actionlint", additional_dependencies = ["shellcheck-py==0.12.0.1"] },
 ]
 
 # AEGISS's own: the Apache-2.0 header of every Python file
