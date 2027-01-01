@@ -29,6 +29,7 @@ from aegiss.config_dataclasses import (
     OutputConfig,
     ProjectionConfig,
 )
+from aegiss.wavefunction import DMRGResult
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -56,6 +57,13 @@ def _skip_label_check():
 def _run_in_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """``select_aegiss`` creates the default, relative ``saving_folder``."""
     monkeypatch.chdir(tmp_path)
+
+
+def _dmrg_result(entropies: np.ndarray) -> MagicMock:
+    """Return a ``DMRGResult`` with these entropies."""
+    result = MagicMock(spec=DMRGResult)
+    result.entropies.return_value = entropies
+    return result
 
 
 @pytest.fixture
@@ -98,10 +106,7 @@ def pipeline_patches():
             f"{_MODULE}.get_subspaces_from_cas",
             return_value=(np.array([2, 3]), np.array([5])),
         ),
-        patch(
-            "aegiss.active_space.aegiss.run_dmrg_subprocess",
-            return_value=(-75.0, np.ones(3)),
-        ),
+        patch(f"{_MODULE}.solve_dmrg", return_value=_dmrg_result(np.ones(3))),
         patch(
             f"{_MODULE}.select_by_entropy",
             return_value=(_SCREENED_OCC, _SCREENED_VIRT),
@@ -319,12 +324,12 @@ class TestSubsetProjectionRanking:
         folder = tmp_path / "missing" / "nested"
         existed_at_dmrg = []
 
-        def fake_dmrg(*_args: object, **_kwargs: object) -> tuple[float, np.ndarray]:
+        def fake_dmrg(*_args: object) -> MagicMock:
             existed_at_dmrg.append(folder.is_dir())
-            return -75.0, np.ones(3)
+            return _dmrg_result(np.ones(3))
 
         with (
-            patch(f"{_MODULE}.run_dmrg_subprocess", side_effect=fake_dmrg),
+            patch(f"{_MODULE}.solve_dmrg", side_effect=fake_dmrg),
             patch(
                 f"{_MODULE}.select_by_ao_projection",
                 side_effect=[np.array([2, 3]), np.array([5])],
@@ -546,10 +551,7 @@ class TestEntropyScreeningEarlyReturn:
                 f"{_MODULE}.get_subspaces_from_cas",
                 return_value=(np.array([2, 3]), np.array([5])),
             ),
-            patch(
-                "aegiss.active_space.aegiss.run_dmrg_subprocess",
-                return_value=(-75.0, np.ones(3)),
-            ),
+            patch(f"{_MODULE}.solve_dmrg", return_value=_dmrg_result(np.ones(3))),
             patch(f"{_MODULE}.select_by_entropy", return_value=([], [])),
             patch(f"{_MODULE}.select_by_ao_projection") as mock_proj,
             patch(f"{_MODULE}.save_orbitals"),
@@ -581,10 +583,7 @@ class TestEntropyScreeningEarlyReturn:
                 f"{_MODULE}.get_subspaces_from_cas",
                 return_value=(np.array([2, 3]), np.array([5])),
             ),
-            patch(
-                "aegiss.active_space.aegiss.run_dmrg_subprocess",
-                return_value=(-75.0, np.ones(3)),
-            ),
+            patch(f"{_MODULE}.solve_dmrg", return_value=_dmrg_result(np.ones(3))),
             patch(f"{_MODULE}.select_by_entropy", return_value=([], [(5, 0.4)])),
             patch(
                 f"{_MODULE}.select_by_ao_projection",
@@ -619,10 +618,7 @@ class TestEntropyScreeningEarlyReturn:
                 f"{_MODULE}.get_subspaces_from_cas",
                 return_value=(np.array([2, 3]), np.array([5])),
             ),
-            patch(
-                "aegiss.active_space.aegiss.run_dmrg_subprocess",
-                return_value=(-75.0, np.ones(3)),
-            ),
+            patch(f"{_MODULE}.solve_dmrg", return_value=_dmrg_result(np.ones(3))),
             patch(f"{_MODULE}.select_by_entropy", return_value=([(2, 0.8)], [])),
             patch(
                 f"{_MODULE}.select_by_ao_projection",
@@ -658,7 +654,7 @@ class TestEntropies:
                 return_value=(np.array([2, 3]), np.array([5])),
             ),
             patch(
-                f"{_MODULE}.run_dmrg_subprocess", return_value=(-75.0, self._SOE1)
+                f"{_MODULE}.solve_dmrg", return_value=_dmrg_result(self._SOE1)
             ) as self.dmrg,
             patch(
                 f"{_MODULE}.select_by_ao_projection", return_value=np.array([2, 3])
@@ -713,7 +709,7 @@ class TestEntropies:
         self, tmp_path: Path, mol_mock: MagicMock, mf_mock: MagicMock
     ) -> None:
         soe1 = np.array([[1.0, 0.5, 0.05], [0.9, 0.4, 0.3]])
-        self.dmrg.return_value = (-75.0, soe1)
+        self.dmrg.return_value = _dmrg_result(soe1)
         split = {"alpha": np.array([2, 3]), "beta": np.array([2, 5])}
         self.projection.return_value = split
         active, entropies = self._select(
@@ -779,8 +775,8 @@ class TestDefaultEntropyRanking:
                 return_value=(np.array([2, 3]), np.array([5])),
             ),
             patch(
-                "aegiss.active_space.aegiss.run_dmrg_subprocess",
-                return_value=(-75.0, np.array([1.0, 0.5, 0.05])),
+                f"{_MODULE}.solve_dmrg",
+                return_value=_dmrg_result(np.array([1.0, 0.5, 0.05])),
             ),
             patch(
                 f"{_MODULE}.select_by_ao_projection",
@@ -820,8 +816,7 @@ class TestSpinResolvedPipeline:
                 return_value=(np.array([2, 3]), np.array([5])),
             ),
             patch(
-                f"{_MODULE}.run_dmrg_subprocess",
-                return_value=(-75.0, np.ones((2, 3))),
+                f"{_MODULE}.solve_dmrg", return_value=_dmrg_result(np.ones((2, 3)))
             ) as mock_dmrg,
             patch(
                 f"{_MODULE}.select_by_spin_entropy",
@@ -852,7 +847,7 @@ class TestSpinResolvedPipeline:
             mf_mock,
             [{"alpha": np.array([2]), "beta": np.array([3])}],
         )
-        assert mock_dmrg.call_args.kwargs["spin_resolved"] is True
+        mock_dmrg.return_value.entropies.assert_called_once_with(spin_resolved=True)
         mock_spin.assert_called_once()
 
     def test_returns_split_not_reconciled(
@@ -900,7 +895,7 @@ class TestParameterValidation:
             patch(
                 f"{_MODULE}._check_ao_labels", side_effect=ValueError("matches no AO")
             ),
-            patch(f"{_MODULE}.run_dmrg_subprocess") as mock_dmrg,
+            patch(f"{_MODULE}.solve_dmrg") as mock_dmrg,
             pytest.raises(ValueError, match="matches no AO"),
         ):
             select_aegiss(

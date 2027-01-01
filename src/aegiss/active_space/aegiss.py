@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 import numpy as np
 
@@ -33,7 +33,7 @@ from aegiss.utils.plotting import (
     _make_soe_plots,
     plot_pie_contribution,
 )
-from aegiss.wavefunction.dmrg_subprocess import run_dmrg_subprocess
+from aegiss.wavefunction.dmrg import solve_dmrg
 
 if TYPE_CHECKING:
     from aegiss.config_dataclasses import (
@@ -467,19 +467,7 @@ def select_aegiss(
         # Before the DMRG, so that an unusable folder does not cost a long run.
         Path(output_config.saving_folder).mkdir(parents=True, exist_ok=True)
     spin_resolved = dmrg_config.spin_resolved()
-    _energy, dmrg_soe1 = run_dmrg_subprocess(
-        mf,
-        ncas=dmrg_config.ncas,
-        nelecas=dmrg_config.nelecas,
-        symm_type=dmrg_config.symm_type,
-        max_bond_dim=dmrg_config.max_bond_dim,
-        verbosity=dmrg_config.verbosity,
-        unrestricted=dmrg_config.unrestricted,
-        reorder=dmrg_config.reorder,
-        spin_resolved=spin_resolved,
-    )
-    # None only with get_qmi=False
-    soe1 = cast("np.ndarray", dmrg_soe1)
+    soe1 = solve_dmrg(mf, dmrg_config).entropies(spin_resolved=spin_resolved)
     # Before any other step, so that a later failure does not cost the DMRG run.
     _save_entropies(output_config, soe1)
     _maybe_plot_soe(output_config, active_orbs, virt_orbs, soe1)

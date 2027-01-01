@@ -43,6 +43,7 @@ from aegiss.utils.dmrg_utils import (
 from aegiss.utils.env import mem, omp_num_threads
 from aegiss.utils.env import scratch_dir as get_scratch_dir
 from aegiss.utils.orbital_indices import resolve_nelecas
+from aegiss.wavefunction.entropies import DMRGResult
 
 logger = logging.getLogger(__name__)
 
@@ -71,53 +72,7 @@ def _read_outputs(scratch_dir: Path, ncas: int) -> tuple[float, np.ndarray, np.n
     return energy, pdm1, npc1
 
 
-def _compute_soe(pdm1: np.ndarray, npc1: np.ndarray) -> np.ndarray:
-    """Compute single-orbital von Neumann entropy from 1-PDM and 1-NPC.
-
-    ``npc1[0,i,i] = n_i + 2*d_i``  →  ``d_i = (npc1[0,i,i] - n_i) / 2``.
-
-    Each *spatial* orbital is a 4-state subsystem (empty, alpha, beta, double),
-    so this is the spin-summed entropy. For separate per-spin entropies see
-    :func:`_compute_spin_soe`.
-    """
-    ncas = pdm1.shape[-1]
-    soe = np.zeros(ncas)
-    for i in range(ncas):
-        n_i = pdm1[0, i, i] + pdm1[1, i, i]
-        d_i = (npc1[0, i, i] - n_i) / 2.0
-        w = np.array([d_i, pdm1[0, i, i] - d_i, pdm1[1, i, i] - d_i, 1.0 - n_i + d_i])
-        w = w[w > 1e-14]
-        soe[i] = -np.dot(w, np.log(w))
-    return soe
-
-
-def _compute_spin_soe(pdm1: np.ndarray) -> np.ndarray:
-    """Compute spin-resolved single spin-orbital entropies from the 1-PDM.
-
-    A single spin-orbital is a 2-state mode (occupied / empty). For a
-    particle-number-conserving state its reduced density matrix is diagonal with
-    eigenvalues ``{n_sigma, 1 - n_sigma}`` where ``n_sigma = pdm1[sigma, i, i]``
-    is the spin-orbital occupation, so the entropy is the binary entropy of the
-    occupation — this needs only the 1-PDM diagonal (no 1-NPC).
-
-    Returns an array of shape ``(2, ncas)``: row 0 is alpha, row 1 is beta.
-
-    Note: by subadditivity the spin-summed orbital entropy from
-    :func:`_compute_soe` is at most ``S_alpha + S_beta``, with equality only when
-    the two spin modes of an orbital are uncorrelated.
-    """
-    ncas = pdm1.shape[-1]
-    soe = np.zeros((2, ncas))
-    for spin in (0, 1):
-        n = np.clip(np.diagonal(pdm1[spin]), 0.0, 1.0)
-        w = np.stack([n, 1.0 - n])  # (2, ncas)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            terms = np.where(w > 1e-14, -w * np.log(w), 0.0)
-        soe[spin] = terms.sum(axis=0)
-    return soe
-
-
-def run_dmrg_subprocess(
+def solve_block2(
     mf: Any,
     ncas: int,
     nelecas: int | tuple[int, int],
@@ -126,55 +81,27 @@ def run_dmrg_subprocess(
     verbosity: int = 0,
     *,
     unrestricted: bool | None = None,
-    get_qmi: bool = True,
-    spin_resolved: bool = False,
     reorder: str = "noreorder",
-) -> tuple[float, np.ndarray | None]:
-    """Run a DMRG calculation via the ``block2main`` subprocess.
+) -> DMRGResult:
+    """Solve an active space with ``block2main``, in a subprocess.
 
     Args:
         mf (pyscf.scf.hf.SCF): Converged mean-field object.
         ncas (int): Number of active orbitals.
         nelecas (int or tuple[int, int]): Number of active electrons (total
             count or ``(nalpha, nbeta)`` pair).
-        max_bond_dim (int): Target bond dimension for the DMRG schedule (must
-            be a positive multiple of 4).
-        symm_type ({'SU2', 'SZ'}): Spin symmetry: ``'SZ'`` adds the
-            ``nonspinadapted`` keyword so block2main runs without spin
-            adaptation; ``'SU2'`` omits it.
+        max_bond_dim (int): Target bond dimension, see :func:`run_dmrg_subprocess`.
+        symm_type ({'SU2', 'SZ'}): Spin symmetry, see :func:`run_dmrg_subprocess`.
         verbosity (int): If non-zero, block2main stdout/stderr are forwarded to
             the terminal.
-        unrestricted (bool or None): Whether to emit an unrestricted (UHF,
-            ``IUHF=1``) FCIDUMP with separate aa/bb/ab and alpha/beta blocks. If
-            ``None`` (default), autodetected from ``isinstance(mf, scf.uhf.UHF)``;
-            pass ``True``/``False`` to override. UHF requires ``symm_type='SZ'``.
-        get_qmi (bool): If ``True``, compute and return single-orbital
-            entropies.
-        spin_resolved (bool): If ``True``, return separate alpha/beta
-            spin-orbital entropies as a ``(2, ncas)`` array (row 0 = alpha,
-            row 1 = beta) instead of the spin-summed ``(ncas,)`` vector. Only
-            meaningful with *get_qmi*. The spin-summed vector feeds
-            :func:`~aegiss.active_space.entropy_screening.select_by_entropy`;
-            the ``(2, ncas)`` array feeds
-            :func:`~aegiss.active_space.entropy_screening.select_by_spin_entropy`.
-            :func:`~aegiss.active_space.aegiss.select_aegiss` sets this from
-            :meth:`DMRGConfig.spin_resolved`.
-        reorder ({'noreorder', 'fiedler'}): Orbital ordering for block2main.
-            ``'noreorder'`` (default) keeps the FCIDUMP order and enables
-            ``full_fci_space``; ``'fiedler'`` reorders by the Fiedler vector and
-            disables ``full_fci_space`` (that combination can converge to a
-            higher local minimum). Output ``1pdm``/``1npc`` are mapped back to
-            the input order either way, so per-orbital entropy indexing is
-            unaffected.
+        unrestricted (bool or None): Whether to use unrestricted (UHF) integrals, see
+            :func:`run_dmrg_subprocess`.
+        reorder ({'noreorder', 'fiedler'}): Orbital ordering, see
+            :func:`run_dmrg_subprocess`.
 
     Returns:
-        energy (float): DMRG ground-state energy.
-        soe1 (np.ndarray or None): Single-orbital entropies (``None`` if
-            *get_qmi* is ``False``). Shape ``(ncas,)`` by default, or
-            ``(2, ncas)`` if *spin_resolved* is ``True``. Two-orbital entropies
-            and mutual information are not available from the ``1pdm`` +
-            ``1npc`` output; pass them from an external source to any downstream
-            plotting functions if needed.
+        result (DMRGResult): Energy, spin-resolved 1-RDM and double occupancies, in the
+            input order of the orbitals.
 
     Raises:
         ValueError: If *symm_type* or *reorder* is not a supported value, if
@@ -283,8 +210,89 @@ def run_dmrg_subprocess(
     energy, pdm1, npc1 = _read_outputs(work_dir, ncas)
     logger.info("DMRG Energy (%s)\t : %.8f", symm_type, energy)
 
-    if not get_qmi:
-        return energy, None
+    # npc1[0, i, i] = n_i + 2 d_i
+    occupations = np.diagonal(pdm1[0] + pdm1[1])
+    double_occupancies = (np.diagonal(npc1[0]) - occupations) / 2.0
+    return DMRGResult(energy, pdm1, double_occupancies)
 
-    soe1 = _compute_spin_soe(pdm1) if spin_resolved else _compute_soe(pdm1, npc1)
-    return energy, soe1
+
+def run_dmrg_subprocess(
+    mf: Any,
+    ncas: int,
+    nelecas: int | tuple[int, int],
+    max_bond_dim: int = 500,
+    symm_type: str = "SZ",
+    verbosity: int = 0,
+    *,
+    unrestricted: bool | None = None,
+    get_qmi: bool = True,
+    spin_resolved: bool = False,
+    reorder: str = "noreorder",
+) -> tuple[float, np.ndarray | None]:
+    """Run a DMRG calculation via the ``block2main`` subprocess.
+
+    Args:
+        mf (pyscf.scf.hf.SCF): Converged mean-field object.
+        ncas (int): Number of active orbitals.
+        nelecas (int or tuple[int, int]): Number of active electrons (total
+            count or ``(nalpha, nbeta)`` pair).
+        max_bond_dim (int): Target bond dimension for the DMRG schedule (must
+            be a positive multiple of 4).
+        symm_type ({'SU2', 'SZ'}): Spin symmetry: ``'SZ'`` adds the
+            ``nonspinadapted`` keyword so block2main runs without spin
+            adaptation; ``'SU2'`` omits it.
+        verbosity (int): If non-zero, block2main stdout/stderr are forwarded to
+            the terminal.
+        unrestricted (bool or None): Whether to emit an unrestricted (UHF,
+            ``IUHF=1``) FCIDUMP with separate aa/bb/ab and alpha/beta blocks. If
+            ``None`` (default), autodetected from ``isinstance(mf, scf.uhf.UHF)``;
+            pass ``True``/``False`` to override. UHF requires ``symm_type='SZ'``.
+        get_qmi (bool): If ``True``, compute and return single-orbital
+            entropies.
+        spin_resolved (bool): If ``True``, return separate alpha/beta
+            spin-orbital entropies as a ``(2, ncas)`` array (row 0 = alpha,
+            row 1 = beta) instead of the spin-summed ``(ncas,)`` vector. Only
+            meaningful with *get_qmi*. The spin-summed vector feeds
+            :func:`~aegiss.active_space.entropy_screening.select_by_entropy`;
+            the ``(2, ncas)`` array feeds
+            :func:`~aegiss.active_space.entropy_screening.select_by_spin_entropy`.
+            :func:`~aegiss.active_space.aegiss.select_aegiss` sets this from
+            :meth:`DMRGConfig.spin_resolved`.
+        reorder ({'noreorder', 'fiedler'}): Orbital ordering for block2main.
+            ``'noreorder'`` (default) keeps the FCIDUMP order and enables
+            ``full_fci_space``; ``'fiedler'`` reorders by the Fiedler vector and
+            disables ``full_fci_space`` (that combination can converge to a
+            higher local minimum). Output ``1pdm``/``1npc`` are mapped back to
+            the input order either way, so per-orbital entropy indexing is
+            unaffected.
+
+    Returns:
+        energy (float): DMRG ground-state energy.
+        soe1 (np.ndarray or None): Single-orbital entropies (``None`` if
+            *get_qmi* is ``False``). Shape ``(ncas,)`` by default, or
+            ``(2, ncas)`` if *spin_resolved* is ``True``. Two-orbital entropies
+            and mutual information are not available from the ``1pdm`` +
+            ``1npc`` output; pass them from an external source to any downstream
+            plotting functions if needed.
+
+    Raises:
+        ValueError: If *symm_type* or *reorder* is not a supported value, if
+            *unrestricted* is used with ``symm_type='SU2'``, or if
+            *max_bond_dim* is not a positive multiple of 4.
+        RuntimeError: If the ``block2main`` executable cannot be found.
+        subprocess.CalledProcessError: If ``block2main`` exits with a non-zero
+            status.
+    """
+    result = solve_block2(
+        mf,
+        ncas=ncas,
+        nelecas=nelecas,
+        max_bond_dim=max_bond_dim,
+        symm_type=symm_type,
+        verbosity=verbosity,
+        unrestricted=unrestricted,
+        reorder=reorder,
+    )
+    return result.energy, (
+        result.entropies(spin_resolved=spin_resolved) if get_qmi else None
+    )

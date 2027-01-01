@@ -23,8 +23,6 @@ import pytest
 from pyscf import scf
 
 from aegiss.wavefunction.dmrg_subprocess import (
-    _compute_soe,
-    _compute_spin_soe,
     _read_outputs,
     run_dmrg_subprocess,
 )
@@ -244,88 +242,6 @@ class TestRunDmrgSubprocessEnvVars:
             run_dmrg_subprocess(mf=None, ncas=_NCAS, nelecas=2, get_qmi=False)
         mem_gb_arg = mock_wi.call_args[0][10]
         assert mem_gb_arg == pytest.approx(4.0)
-
-
-class TestComputeSOE:
-    """Unit-test _compute_soe against hand-computed entropies."""
-
-    def _make_pdm_npc(self, n_alpha: float, n_beta: float, d: float, ncas: int = 1):
-        pdm1 = np.zeros((2, ncas, ncas))
-        npc1 = np.zeros((2, ncas, ncas))
-        for i in range(ncas):
-            pdm1[0, i, i] = n_alpha
-            pdm1[1, i, i] = n_beta
-            n_i = n_alpha + n_beta
-            npc1[0, i, i] = n_i + 2 * d
-        return pdm1, npc1
-
-    def test_empty_orbital_entropy_is_zero(self) -> None:
-        pdm1, npc1 = self._make_pdm_npc(0.0, 0.0, 0.0)
-        soe = _compute_soe(pdm1, npc1)
-        assert soe[0] == pytest.approx(0.0)
-
-    def test_doubly_occupied_entropy_is_zero(self) -> None:
-        pdm1, npc1 = self._make_pdm_npc(1.0, 1.0, 1.0)
-        soe = _compute_soe(pdm1, npc1)
-        assert soe[0] == pytest.approx(0.0)
-
-    def test_singly_occupied_alpha_entropy_is_zero(self) -> None:
-        pdm1, npc1 = self._make_pdm_npc(1.0, 0.0, 0.0)
-        soe = _compute_soe(pdm1, npc1)
-        assert soe[0] == pytest.approx(0.0)
-
-    def test_half_filled_equal_weight_entropy_is_log4(self) -> None:
-        # w = [0.25, 0.25, 0.25, 0.25]  →  s = log(4)
-        pdm1, npc1 = self._make_pdm_npc(0.5, 0.5, 0.25)
-        soe = _compute_soe(pdm1, npc1)
-        assert soe[0] == pytest.approx(np.log(4.0))
-
-    def test_output_shape_matches_ncas(self) -> None:
-        pdm1, npc1 = self._make_pdm_npc(0.5, 0.5, 0.25, ncas=4)
-        soe = _compute_soe(pdm1, npc1)
-        assert soe.shape == (4,)
-
-
-class TestComputeSpinSOE:
-    """Unit-test _compute_spin_soe: per-spin entropy = binary entropy of occupation."""
-
-    @staticmethod
-    def _pdm(n_alpha: float, n_beta: float, ncas: int = 1) -> np.ndarray:
-        pdm1 = np.zeros((2, ncas, ncas))
-        for i in range(ncas):
-            pdm1[0, i, i] = n_alpha
-            pdm1[1, i, i] = n_beta
-        return pdm1
-
-    def test_shape_is_two_by_ncas(self) -> None:
-        soe = _compute_spin_soe(self._pdm(0.5, 0.5, ncas=4))
-        assert soe.shape == (2, 4)
-
-    def test_empty_and_full_spin_orbitals_are_zero(self) -> None:
-        soe = _compute_spin_soe(self._pdm(1.0, 0.0))
-        # alpha fully occupied, beta empty -> both binary entropies vanish
-        assert soe[0, 0] == pytest.approx(0.0)
-        assert soe[1, 0] == pytest.approx(0.0)
-
-    def test_half_filled_spin_orbital_is_log2(self) -> None:
-        soe = _compute_spin_soe(self._pdm(0.5, 0.5))
-        assert soe[0, 0] == pytest.approx(np.log(2.0))
-        assert soe[1, 0] == pytest.approx(np.log(2.0))
-
-    def test_alpha_and_beta_independent(self) -> None:
-        # alpha half-filled (log2), beta fully occupied (0)
-        soe = _compute_spin_soe(self._pdm(0.5, 1.0))
-        assert soe[0, 0] == pytest.approx(np.log(2.0))
-        assert soe[1, 0] == pytest.approx(0.0)
-
-    def test_subadditive_vs_spin_summed(self) -> None:
-        # spin-summed orbital entropy must not exceed S_alpha + S_beta
-        pdm1 = self._pdm(0.5, 0.5)
-        npc1 = np.zeros((2, 1, 1))
-        npc1[0, 0, 0] = (0.5 + 0.5) + 2 * 0.25  # d = 0.25 -> equal-weight 4 states
-        summed = _compute_soe(pdm1, npc1)
-        spin = _compute_spin_soe(pdm1)
-        assert summed[0] <= spin.sum(axis=0)[0] + 1e-12
 
 
 class TestReadOutputs:
