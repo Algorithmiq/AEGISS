@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, overload
 
@@ -28,6 +29,7 @@ from aegiss.active_space.entropy_screening import (
     select_by_spin_entropy,
 )
 from aegiss.utils.dump import save_orbitals, save_orbitals_from_entropies
+from aegiss.utils.env import is_root_rank
 from aegiss.utils.orbital_indices import get_subspaces_from_cas
 from aegiss.utils.plotting import (
     _make_soe_plots,
@@ -468,6 +470,11 @@ def select_aegiss(
         Path(output_config.saving_folder).mkdir(parents=True, exist_ok=True)
     spin_resolved = dmrg_config.spin_resolved()
     soe1 = solve_dmrg(mf, dmrg_config).entropies(spin_resolved=spin_resolved)
+    if not is_root_rank():
+        # every rank of an MPI run gets here with the same result: one of them writes it
+        output_config = replace(
+            output_config, save_orb=False, save_plots=False, save_entropies=False
+        )
     # Before any other step, so that a later failure does not cost the DMRG run.
     _save_entropies(output_config, soe1)
     _maybe_plot_soe(output_config, active_orbs, virt_orbs, soe1)

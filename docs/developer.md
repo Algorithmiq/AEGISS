@@ -21,7 +21,7 @@ flowchart LR
 | --- | --- |
 | `aegiss.initial_guess` | molecule construction and SCF (RHF/UHF/RKS/UKS, solvent, relativistic) |
 | `aegiss.localization` | localized orbitals (Boys, Edmiston-Ruedenberg, Pipek-Mezey, IBO, IAO), natural and frozen natural orbitals, all behind the `localize` dispatcher |
-| `aegiss.wavefunction` | DMRG behind `solve_dmrg` (`block2main` as a subprocess), the orbital entropies, and correlated wavefunctions (MP2, CISD, CCSD) |
+| `aegiss.wavefunction` | DMRG behind `solve_dmrg` (`block2main` as a subprocess, or exa-dmrg in the process), the orbital entropies, and correlated wavefunctions (MP2, CISD, CCSD) |
 | `aegiss.active_space` | entropy screening, AO projection, and `select_aegiss`, which combines them |
 | `aegiss.config_dataclasses` | the `DMRGConfig`, `EntropyConfig`, `ProjectionConfig` and `OutputConfig` inputs, validated on construction |
 | `aegiss.utils` | I/O, plotting, environment variables, logging, orbital-index display, MolTagger |
@@ -35,9 +35,12 @@ flowchart LR
   mean-field return `{"alpha": ..., "beta": ...}` instead of a single array, and the two
   channels are never reconciled into one spatial index set (see
   [UHF References](uhf.md)).
-- **DMRG runs out of process.** `wavefunction/dmrg_subprocess.py` writes an FCIDUMP and
+- **block2 runs out of process.** `wavefunction/dmrg_subprocess.py` writes an FCIDUMP and
   a `block2main` input under `SCRATCH_DIR` and reads the density matrices back, so the
   `block2` Python API is never imported.
+- **exa-dmrg runs in the process.** `wavefunction/dmrg_exa.py` passes the integrals to an
+  `exa_dmrg.Dmrg` session as arrays. The package is optional, so it is imported only when
+  the backend runs, and its engine initializes MPI, also on one rank.
 - **The solver ends at `DMRGResult`.** `solve_dmrg` returns the energy, the spin-resolved
   1-RDM and the double occupancies in the input orbital order, and nothing about how the
   solver ran. The entropies are computed from it in `wavefunction/entropies.py`.
@@ -53,5 +56,7 @@ flowchart LR
 - A new screening criterion follows the shape of `entropy_screening` and
   `ao_projection`: a pure function from orbitals to selected indices, plus a config
   dataclass, combined in `select_aegiss`.
+- A new DMRG backend is a function from a mean-field object and a `DMRGConfig` to a
+  `DMRGResult`, dispatched in `solve_dmrg`.
 - A new correlated method for natural orbitals goes in `wavefunction/methods.py` and
   its dispatcher.

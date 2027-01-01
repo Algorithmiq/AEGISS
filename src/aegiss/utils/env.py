@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 
 logger = logging.getLogger(__name__)
 
@@ -108,3 +109,19 @@ def pyscf_max_memory() -> int:
         raise ValueError(
             f"Invalid value for PYSCF_MAX_MEMORY: {value!r}. Expected an integer number of MB."
         ) from exc
+
+
+def is_root_rank() -> bool:
+    """Return whether this process should write the output files of an MPI run.
+
+    Only the exa-dmrg backend uses MPI, and it initializes MPI when it runs. Without
+    mpi4py, before that, and in a run without ``mpiexec``, the process is on its own.
+
+    Returns:
+        bool: ``False`` on every rank of ``MPI.COMM_WORLD`` but rank 0.
+    """
+    # never import it here: that initializes MPI
+    mpi = sys.modules.get("mpi4py.MPI")
+    if mpi is None or not mpi.Is_initialized() or mpi.Is_finalized():
+        return True
+    return mpi.COMM_WORLD.Get_rank() == 0

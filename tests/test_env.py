@@ -16,9 +16,18 @@
 
 from __future__ import annotations
 
+import sys
+from unittest.mock import MagicMock
+
 import pytest
 
-from aegiss.utils.env import mem, omp_num_threads, pyscf_max_memory, scratch_dir
+from aegiss.utils.env import (
+    is_root_rank,
+    mem,
+    omp_num_threads,
+    pyscf_max_memory,
+    scratch_dir,
+)
 
 _DEFAULT_MEM = 4 * (1 << 30)
 
@@ -145,3 +154,28 @@ class TestPyscfMaxMemory:
     def test_whitespace_value(self, monkeypatch) -> None:
         monkeypatch.setenv("PYSCF_MAX_MEMORY", "   ")
         assert pyscf_max_memory() == 4000
+
+
+class TestIsRootRank:
+    @staticmethod
+    def _mpi(rank: int, *, initialized: bool = True, finalized: bool = False):
+        mpi = MagicMock()
+        mpi.Is_initialized.return_value = initialized
+        mpi.Is_finalized.return_value = finalized
+        mpi.COMM_WORLD.Get_rank.return_value = rank
+        return mpi
+
+    def test_without_mpi(self, monkeypatch) -> None:
+        monkeypatch.delitem(sys.modules, "mpi4py.MPI", raising=False)
+        assert is_root_rank()
+        assert "mpi4py.MPI" not in sys.modules
+
+    @pytest.mark.parametrize(("rank", "root"), [(0, True), (1, False)])
+    def test_rank(self, monkeypatch, rank, root) -> None:
+        monkeypatch.setitem(sys.modules, "mpi4py.MPI", self._mpi(rank))
+        assert is_root_rank() is root
+
+    @pytest.mark.parametrize("state", [{"initialized": False}, {"finalized": True}])
+    def test_mpi_not_running(self, monkeypatch, state) -> None:
+        monkeypatch.setitem(sys.modules, "mpi4py.MPI", self._mpi(1, **state))
+        assert is_root_rank()

@@ -99,10 +99,11 @@ hooks = [
 repo = "https://github.com/astral-sh/ty-pre-commit"
 # ty version: the same as in pyproject.toml.
 rev = "v1.0.0"
-# The hook runs `uv check`, which syncs the environment first: a rebuild of the extension in a
-# commit hook, or a new .venv from another Python. --no-sync checks the environment as it is,
-# like `just typecheck`: run `just build` after changing the dependencies.
-hooks = [{ id = "ty", args = ["--no-sync"] }]
+# The same command as `just typecheck`, with the ty of the environment. By default the hook runs
+# `uv check`, which fails on the conflicting extras of exa-dmrg ([tool.uv] conflicts), up to uv
+# 0.14.0 at least. --no-sync checks the environment as it is: run `just build-all` after changing
+# the dependencies.
+hooks = [{ id = "ty", entry = "uv run --no-sync ty check" }]
 
 # copier update renders the supported Pythons from the answers of .copier-answers.yml: in
 # requires-python, the test matrices, the Nix shell and the docs. A requires-python changed by

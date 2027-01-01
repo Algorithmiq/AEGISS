@@ -55,7 +55,7 @@ steps of its jobs have the group in `TEST_GROUP`, which the script reads. So do 
 
 The other workflows have no `TEST_GROUP`: in `lint.yml`, `docpages.yml`, `update-tools.yml` and
 `copilot-setup-steps.yml`, the lists of a group aren't installed. A
-library that one of their builds compiles against (`lint.yml` installs `--all-extras`) or that
+library that one of their builds compiles against (`lint.yml` runs `just build-all`) or that
 they run goes in `apt.txt`. List only what is needed, though: `uv sync` installs the mpi4py
 wheel without a system MPI, running it needs the runtime of Open MPI (`openmpi-bin`), and only
 code that compiles against MPI needs `libopenmpi-dev`.
@@ -217,7 +217,7 @@ The `update-tools` workflow does. On the 1st of every month (or when you run it 
    `chore-deps-update-<tool>-Y`. Its description links the notes of every release in between,
    lists the changed files and the result of the hooks. If a hook failed, the pull request is a
    **draft**, with the end of the output of the hooks in its description: fix what they report
-   (`just build --all-extras`, then `just lint`), push to the
+   (`just build-all`, then `just lint`), push to the
    branch and mark the pull request ready for review.
 
 The workflow opens the pull request with the organization secret `APPROVE_AUTO_MERGE_PAT`

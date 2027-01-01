@@ -23,7 +23,7 @@ If you use AEGISS in your work, please cite the AEGISS paper:
 ## Methods AEGISS builds on
 
 AEGISS ranks orbitals by their single-orbital entropy from a DMRG calculation, run with
-block2, and combines that with an AVAS-like projection onto atomic orbitals. It is built
+block2 or exa-dmrg, and combines that with an AVAS-like projection onto atomic orbitals. It is built
 on PySCF, and MolTagger uses ASE. Please also cite the papers behind them.
 
 **DMRG**
@@ -39,7 +39,7 @@ on PySCF, and MolTagger uses ASE. Please also cite the papers behind them.
   J. Chem. Phys. **116**, 4462 (2002).
   [doi:10.1063/1.1449459](https://doi.org/10.1063/1.1449459)
 
-**block2**, the DMRG program AEGISS runs (`block2main`)
+**block2**, the default DMRG program of AEGISS (`block2main`)
 
 - H. Zhai, H. R. Larsson, S. Lee, Z.-H. Cui, T. Zhu, C. Sun, L. Peng, R. Peng, K. Liao,
   J. Tölle, J. Yang, S. Li and G. K.-L. Chan, *Block2: A comprehensive open source
@@ -49,6 +49,13 @@ on PySCF, and MolTagger uses ASE. Please also cite the papers behind them.
 - H. Zhai and G. K.-L. Chan, *Low communication high performance ab initio density
   matrix renormalization group algorithms*, J. Chem. Phys. **154**, 224116 (2021).
   [doi:10.1063/5.0050902](https://doi.org/10.1063/5.0050902)
+
+**exa-dmrg**, if you run the DMRG with `DMRGConfig(backend="exa")`
+
+- F. Langkabel, F. Tarocco, P. A. B. Haase, F. Pavošević, S. Knecht and R. Di Remigio Eikås,
+  *exa-dmrg: Toward exascale quantum chemistry with open-source DMRG, from a single CPU core
+  to hundreds of GPUs*, arXiv:2611.41837 (2026).
+  [arXiv:2611.41837](https://arxiv.org/abs/2611.41837)
 
 **AVAS**
 

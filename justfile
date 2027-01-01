@@ -15,9 +15,13 @@ git_cliff := "git-cliff==2.14.2"
 default:
     @just --list
 
-# Run `uv sync`, which installs every dependency group. Extra arguments go to it, e.g. `just build --all-extras`.
+# Run `uv sync`, which installs every dependency group. Extra arguments go to it, e.g. `just build --extra viz`.
 build *ARGS:
     uv sync "$@"
+
+# `just build` with every extra that can be installed together: the GPU variants of exa-dmrg (exa-cu12, exa-cu13) conflict with the CPU one, so `--all-extras` fails.
+build-all *ARGS:
+    uv sync --all-extras --no-extra exa-cu12 --no-extra exa-cu13 "$@"
 
 # Apply the safe lint fixes and format the code.
 fmt:

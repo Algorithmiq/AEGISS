@@ -95,3 +95,9 @@ class TestDMRGResult:
         np.testing.assert_allclose(
             self._RESULT.entropies(spin_resolved=True), np.full((2, 2), np.log(2.0))
         )
+
+    def test_spin_summed_without_double_occupancies_raises(self) -> None:
+        result = DMRGResult(-1.0, _rdm1(0.5, 0.5, 2), None)
+        assert result.entropies(spin_resolved=True).shape == (2, 2)
+        with pytest.raises(ValueError, match="No double occupancies"):
+            result.entropies()

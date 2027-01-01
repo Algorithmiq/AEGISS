@@ -16,7 +16,7 @@ recipes.
 ```bash
 git clone https://github.com/Algorithmiq/AEGISS.git
 cd AEGISS
-just build --all-extras   # every dependency group and the viz extra
+just build-all            # every dependency group, and the viz and exa extras
 uv run prek install       # git hooks: ruff, ty, secrets, commit messages and the repository checks
 ```
 
