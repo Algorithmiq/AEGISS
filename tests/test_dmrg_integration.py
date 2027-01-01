@@ -41,7 +41,7 @@ pytest.importorskip("pyscf")
 from pyscf import gto, mcscf, scf
 
 from aegiss.config_dataclasses import DMRGConfig
-from aegiss.wavefunction import run_dmrg_subprocess, solve_dmrg
+from aegiss.wavefunction import DMRGResult, run_dmrg_subprocess, solve_dmrg
 
 
 def _has_block2main() -> bool:
@@ -150,3 +150,43 @@ def test_energy_and_entropies_are_pinned(
     np.testing.assert_allclose(
         result.entropies(spin_resolved=True), resolved, atol=1e-5
     )
+
+
+def _fci_result(mf: scf.hf.SCF, ncas: int, nelecas: tuple[int, int]) -> DMRGResult:
+    """Solve the active space with FCI, for the ``M_S = S`` state."""
+    mc = mcscf.CASCI(mf, ncas, nelecas)
+    mc.verbose = 0
+    mc.fcisolver.conv_tol = 1e-12
+    energy = mc.kernel()[0]
+    rdm1, (_, rdm2_ab, _) = mc.fcisolver.make_rdm12s(mc.ci, ncas, nelecas)
+    return DMRGResult(energy, np.array(rdm1), np.einsum("iiii->i", rdm2_ab))
+
+
+def test_open_shell_entropies_against_fci(monkeypatch, tmp_path) -> None:
+    """SZ gives the entropies of the ``M_S = S`` state, SU2 those of the average."""
+    monkeypatch.setenv("SCRATCH_DIR", str(tmp_path))
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")
+    ncas, nelecas = 6, (5, 3)
+    mol = gto.M(atom="O 0 0 0; O 0 0 1.4", basis="sto-3g", spin=2, verbose=0)
+    mf = scf.ROHF(mol).run(conv_tol=1e-11)
+    fci = _fci_result(mf, ncas, nelecas)
+    average = np.broadcast_to(fci.rdm1.mean(axis=0), fci.rdm1.shape)
+    # the double occupancy is the same for every state of the multiplet
+    multiplet = DMRGResult(fci.energy, average, fci.double_occupancies)
+
+    sz, su2 = (
+        solve_dmrg(
+            mf,
+            DMRGConfig(
+                ncas=ncas, nelecas=nelecas, max_bond_dim=200, symm_type=symm_type
+            ),
+        )
+        for symm_type in ("SZ", "SU2")
+    )
+
+    assert sz.energy == pytest.approx(fci.energy, abs=1e-8)
+    assert su2.energy == pytest.approx(fci.energy, abs=1e-8)
+    np.testing.assert_allclose(sz.entropies(), fci.entropies(), atol=1e-5)
+    np.testing.assert_allclose(su2.entropies(), multiplet.entropies(), atol=1e-5)
+    # the two conventions do differ here
+    assert np.abs(su2.entropies() - sz.entropies()).max() > 0.1

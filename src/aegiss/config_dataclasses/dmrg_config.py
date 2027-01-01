@@ -37,9 +37,13 @@ class DMRGConfig:
             The sweep schedule starts at ``max_bond_dim // 2`` and ramps up to ``max_bond_dim``.
         symm_type ({'SZ', 'SU2'}, default 'SZ'):
             Spin symmetry used by block2. Both give spin-summed single-orbital
-            entropies directly from the ``1pdm``/``1npc`` output; ``'SU2'`` is
-            spin-adapted and faster. ``'SZ'`` is required only for
-            ``spin_soe='resolved'`` and for unrestricted (UHF) integrals.
+            entropies; ``'SU2'`` is spin-adapted and faster. ``'SZ'`` is required
+            for ``spin_soe='resolved'`` and for unrestricted (UHF) integrals. Use it
+            for open shells (``nalpha != nbeta``) too: the entropies are defined for
+            the high-spin state, ``M_S = S``, as in FCI. ``'SU2'`` averages over the
+            states of the multiplet instead, which raises the entropy of singly
+            occupied orbitals, so the screening can select others; a warning is
+            logged. Energies and closed-shell entropies are the same for both.
         verbosity (int, default 0):
             Verbosity level for block2 output.  Higher values produce more detailed logs.
         unrestricted (bool or None, default None):
