@@ -1,5 +1,10 @@
 {
   "default": {},
+  "exa": {
+    "extras": ["exa"],
+    "pytest-args": ["tests/test_dmrg_exa.py", "tests/test_dmrg_exa_integration.py"],
+    "coverage": true
+  },
   "macos": {
     "runner": "macos-15",
     "python-version": ["oldest", "newest"],

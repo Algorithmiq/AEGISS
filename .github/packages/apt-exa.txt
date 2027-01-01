@@ -1,0 +1,3 @@
+# The test group `exa`: the engine of exa-dmrg runs on MPI, also on one rank. Its wheel needs only
+# the runtime of Open MPI, and the 2-rank test needs mpiexec.
+openmpi-bin

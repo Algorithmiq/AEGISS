@@ -45,3 +45,12 @@ def test_forwards_the_configuration_to_block2() -> None:
         reorder="fiedler",
     )
     assert result is solve.return_value
+
+
+def test_exa_backend() -> None:
+    mf = object()
+    config = DMRGConfig(ncas=6, nelecas=6, backend="exa")
+    with patch("aegiss.wavefunction.dmrg.solve_exa") as solve:
+        result = solve_dmrg(mf, config)
+    solve.assert_called_once_with(mf, config)
+    assert result is solve.return_value

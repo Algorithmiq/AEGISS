@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from aegiss.wavefunction.dmrg_exa import solve_exa
 from aegiss.wavefunction.dmrg_subprocess import solve_block2
 
 if TYPE_CHECKING:
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
 
 
 def solve_dmrg(mf: Any, config: DMRGConfig) -> DMRGResult:
-    """Solve the active space of *config* with DMRG.
+    """Solve the active space of *config* with the DMRG backend that it names.
 
     The result doesn't depend on how the solver runs or orders the orbitals, so that
     everything after the solve, such as the entropies, is the same for every solver.
@@ -38,6 +39,8 @@ def solve_dmrg(mf: Any, config: DMRGConfig) -> DMRGResult:
     Returns:
         result (DMRGResult): Energy, spin-resolved 1-RDM and double occupancies.
     """
+    if config.backend == "exa":
+        return solve_exa(mf, config)
     return solve_block2(
         mf,
         ncas=config.ncas,

@@ -55,7 +55,7 @@ dmrg_config = DMRGConfig(
 - **`symm_type`** — must be `"SZ"` for UHF (the spin-adapted `"SU2"` path cannot
   represent an unrestricted state), and also for spin-resolved SOE (the
   per-spin 1-PDM is only available without spin adaptation). Keep it for any open shell,
-  also a restricted one: `"SU2"` averages the entropies over the spin multiplet instead
+  also a restricted one, with block2: its `"SU2"` averages the entropies over the spin multiplet instead
   of giving those of the high-spin state, `M_S = S`, and logs a warning.
 - **`spin_soe`** — selects spin-summed or spin-resolved single-orbital
   entropies. The resolution rule (`DMRGConfig.spin_resolved()`):

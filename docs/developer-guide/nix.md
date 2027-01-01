@@ -30,7 +30,7 @@ You need Nix with flakes enabled. The [Determinate installer] does both.
 
 ```
 nix develop
-uv sync --all-extras
+just build-all
 uv run prek install --prepare-hooks
 ```
 

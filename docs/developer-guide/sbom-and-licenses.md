@@ -22,7 +22,8 @@ one of its paths, and a required check that doesn't run blocks the merge. The ch
 ## The SBOM
 
 The SBOMs are [CycloneDX](https://cyclonedx.org) JSON files: `aegiss-core.cdx.json`, without
-extras, and `aegiss-viz.cdx.json`, with the MolTagger GUI. Each lists
+extras, `aegiss-viz.cdx.json`, with the MolTagger GUI, and `aegiss-exa.cdx.json`,
+`aegiss-exa-cu12.cdx.json` and `aegiss-exa-cu13.cdx.json`, with exa-dmrg. Each lists
 the **runtime dependencies** that `uv.lock` pins, with their versions and licenses, and
 `aegiss` itself as its root component:
 

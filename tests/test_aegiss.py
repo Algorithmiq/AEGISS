@@ -730,6 +730,22 @@ class TestEntropies:
             np.load(tmp_path / "aegiss_selection_entropies.npy"), soe1
         )
 
+    def test_only_the_root_rank_writes(
+        self, tmp_path: Path, mol_mock: MagicMock, mf_mock: MagicMock
+    ) -> None:
+        with patch(f"{_MODULE}.is_root_rank", return_value=False):
+            self._select(
+                mol_mock,
+                mf_mock,
+                output_config=OutputConfig(
+                    saving_folder=str(tmp_path),
+                    save_orb=True,
+                    save_plots=True,
+                    save_entropies=True,
+                ),
+            )
+        assert not [p for p in tmp_path.rglob("*") if p.is_file()]
+
     def test_off_by_default(
         self, tmp_path: Path, mol_mock: MagicMock, mf_mock: MagicMock
     ) -> None:

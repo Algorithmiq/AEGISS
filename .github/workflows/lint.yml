@@ -131,7 +131,7 @@ jobs:
       # groups (`default-groups` of pyproject.toml) and every extra
       - name: Install the project
         id: install
-        run: just build --locked --no-progress --all-extras
+        run: just build-all --locked --no-progress
 
       # the action installs prek itself, and caches the hook environments. Runs after a failed
       # stub check too, so that it doesn't hide the findings of the hooks (ty's among them)

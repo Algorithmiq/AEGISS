@@ -27,3 +27,28 @@ tbb: Intel Simplified Software License, dependency of mkl, needed by block2 on L
 tcmlib: Intel Simplified Software License, dependency of tbb, needed by block2 on Linux x86_64, installed from PyPI and not redistributed by AEGISS
 # its metadata has the classifier "Other/Proprietary License", which the check reads
 umf: Apache-2.0 with LLVM exceptions, dependency of Intel's runtime libraries
+
+# exa-dmrg, the optional DMRG backend (extras exa, exa-cu12 and exa-cu13). exa-dmrg itself is
+# Apache-2.0.
+nanobind-backend: BSD-3-Clause, the license of nanobind, which its metadata only calls "BSD License"
+
+# NVIDIA's CUDA libraries, which the extras exa-cu12 and exa-cu13 install for the GPU engine.
+# AEGISS doesn't ship them: the user's installer downloads them from PyPI, where NVIDIA publishes
+# them. Ask Legal before shipping them (a container image, a frozen bundle).
+cuda-toolkit: metapackage of NVIDIA without a license in its metadata, which only names the CUDA libraries below as dependencies
+nvidia-cublas: NVIDIA proprietary license, CUDA library for CUDA 13, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cublas-cu12: NVIDIA proprietary license, CUDA library for CUDA 12, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cuda-nvrtc: NVIDIA proprietary license, CUDA library for CUDA 13, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cuda-nvrtc-cu12: NVIDIA proprietary license, CUDA library for CUDA 12, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cuda-runtime: NVIDIA proprietary license, CUDA library for CUDA 13, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cuda-runtime-cu12: NVIDIA proprietary license, CUDA library for CUDA 12, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cusolver: NVIDIA proprietary license, CUDA library for CUDA 13, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cusolver-cu12: NVIDIA proprietary license, CUDA library for CUDA 12, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cusparse: NVIDIA proprietary license, CUDA library for CUDA 13, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-cusparse-cu12: NVIDIA proprietary license, CUDA library for CUDA 12, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-nvjitlink: NVIDIA proprietary license, CUDA library for CUDA 13, installed from PyPI by an optional extra and not redistributed by AEGISS
+nvidia-nvjitlink-cu12: NVIDIA proprietary license, CUDA library for CUDA 12, installed from PyPI by an optional extra and not redistributed by AEGISS
+# their metadata has no license; the one of the repository (LICENSE.txt of NVIDIA/nccl, v2.32.7-1)
+# is Apache-2.0, with parts under BSD-3-Clause
+nvidia-nccl-cu12: Apache-2.0 and BSD-3-Clause, NVIDIA's communication library for CUDA 12
+nvidia-nccl-cu13: Apache-2.0 and BSD-3-Clause, NVIDIA's communication library for CUDA 13

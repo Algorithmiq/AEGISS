@@ -39,6 +39,7 @@ dependencies = [
   "block2==0.5.4",
   "cyclopts>=5",
   "matplotlib>=3.9",
+  "packaging>=24",
   # 2.15.1 has no macOS arm64 wheel and its sdist doesn't build: an install on Apple Silicon fails with it
   "pyscf>=2.12.1,!=2.15.1",
   "seaborn>=0.13",
@@ -60,6 +61,12 @@ aegiss = "aegiss.cli:main"
 
 
 [project.optional-dependencies]
+# exa-dmrg, the other DMRG backend. Its three packages install the same files: only one of these
+# extras at a time ([tool.uv] conflicts). The CUDA wheels exist for Linux only: no
+# marker, so that they fail to install elsewhere instead of installing nothing.
+exa = ["exa-dmrg>=0.1.0b11"]
+exa-cu12 = ["exa-dmrg-cu12>=0.1.0b11"]
+exa-cu13 = ["exa-dmrg-cu13>=0.1.0b11"]
 viz = [
   "ase",
   "pyvista",
@@ -98,6 +105,9 @@ docs = [
 [tool.uv]
 default-groups = ["dev", "test", "interactive", "docs"]
 python-preference = "only-managed"
+conflicts = [
+  [{ extra = "exa" }, { extra = "exa-cu12" }, { extra = "exa-cu13" }],
+]
 # rebuild the editable install when a tag moves the hatch-vcs version
 cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 

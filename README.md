@@ -76,6 +76,9 @@ level → entropy screening → projection onto the carbon 2p_z orbitals — and
 0-based indices of the selected orbitals. [`main.py`](main.py) is the same example as a
 runnable script; expect a few minutes of runtime, dominated by the DMRG step.
 
+The DMRG step runs with block2 by default, or with exa-dmrg, which also runs on NVIDIA GPUs:
+see [DMRG backends](docs/installation.md#dmrg-backends).
+
 AEGISS can also start from localized or natural orbitals (see `localize` in the
 [localization API](docs/api/localization.md)). Keep in mind that the DMRG window is
 taken by orbital index, which is a Fermi-level window only for canonical orbitals.
@@ -101,7 +104,7 @@ The documentation sources live in [`docs/`](docs/index.md) and are built with Mk
 ## Development
 
 ```bash
-just build --all-extras                # or: uv sync --all-extras
+just build-all                         # every dependency group and extra, but the GPU ones
 uv run prek install
 just test -m "not slow"
 uv run mkdocs serve                    # docs preview at http://127.0.0.1:8000

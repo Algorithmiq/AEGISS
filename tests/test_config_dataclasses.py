@@ -83,6 +83,28 @@ class TestDMRGConfig:
         with pytest.raises(ValueError, match="symm_type='SZ'"):
             DMRGConfig(ncas=4, nelecas=4, unrestricted=True, symm_type="SU2")
 
+    def test_backend_defaults_to_block2_on_the_cpu(self) -> None:
+        cfg = DMRGConfig(ncas=6, nelecas=6)
+        assert (cfg.backend, cfg.device) == ("block2", "cpu")
+
+    def test_exa_backend_on_a_gpu(self) -> None:
+        cfg = DMRGConfig(ncas=6, nelecas=6, backend="exa", device="gpu")
+        assert cfg.device == "gpu"
+
+    @pytest.mark.parametrize(
+        ("options", "message"),
+        [
+            ({"backend": "exa-dmrg"}, "Invalid backend"),
+            ({"backend": "exa", "device": "cuda"}, "Invalid device"),
+            ({"device": "gpu"}, "requires `backend='exa'`"),
+            ({"conv_tol": 0.0}, "`conv_tol` must be positive"),
+            ({"conv_tol": float("nan")}, "`conv_tol` must be positive"),
+        ],
+    )
+    def test_invalid_backend_options_raise(self, options, message) -> None:
+        with pytest.raises(ValueError, match=message):
+            DMRGConfig(ncas=6, nelecas=6, **options)
+
     def test_zero_ncas_raises(self) -> None:
         with pytest.raises(ValueError, match="ncas"):
             DMRGConfig(ncas=0, nelecas=4)

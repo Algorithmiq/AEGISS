@@ -1,7 +1,7 @@
 # AEGISS agent guide
 
 A Python library for automated active-space selection. AEGISS narrows a candidate orbital space
-with two criteria: single-orbital entanglement entropy from a DMRG run (`block2`) and projection
+with two criteria: single-orbital entanglement entropy from a DMRG run (`block2` or `exa-dmrg`) and projection
 of the molecular orbitals onto a user-chosen atomic-orbital manifold (`pyscf`).
 `aegiss.active_space.aegiss` drives the workflow; the configuration lives in the dataclasses of
 `aegiss.config_dataclasses`.
@@ -46,8 +46,8 @@ the reason.
 - The hook and `just typecheck` check the environment as it is, without syncing it: run
   `just build` after changing the dependencies. `lint.yml` checks with the oldest supported
   Python (`.python-version`), for which `uv.lock` can pick older versions of a package, with
-  other type stubs. A ty error that only CI reports usually comes from that: `just build --python
-  3.11 --all-extras`, then `just typecheck`, reproduces it.
+  other type stubs. A ty error that only CI reports usually comes from that: `just build-all --python
+  3.11`, then `just typecheck`, reproduces it.
 - Run commands through the recipes of the `justfile` (`just --list`) rather than calling uv,
   pytest, prek or the other tools directly: the recipes have the arguments that the project
   agreed on. A command that people run more than once gets a recipe, not a line in the docs.
@@ -104,7 +104,7 @@ the reason.
 
 Python package `src/aegiss/`: `active_space/` (the AEGISS driver, entropy screening, AO
 projection), `config_dataclasses/`, `initial_guess/` (SCF), `localization/` (localized, natural
-and frozen natural orbitals), `wavefunction/` (DMRG via `block2main`), `utils/` (I/O, plotting,
+and frozen natural orbitals), `wavefunction/` (DMRG behind `solve_dmrg`, with two backends), `utils/` (I/O, plotting,
 environment, MolTagger GUI). Tests in `tests/`, one `test_<module>.py` per module.
 The version comes from Git tags through `hatch-vcs`: `src/aegiss/_version.py` is
 generated, never edit it.
@@ -121,7 +121,7 @@ The `justfile` has the commands that developers and CI run: `just --list` shows 
 `uv` manages the environment.
 
 ```bash
-just build --all-extras  # `uv sync` with these arguments: the default groups and every extra
+just build-all  # the default groups, and every extra but the GPU ones (they conflict)
 just test -m "not slow"  # fast tests; drop -m for the whole suite
 just lint  # every prek hook on all files
 just typecheck  # ty alone
@@ -166,10 +166,17 @@ which installs the package lists of `.github/packages`).
   `prek.toml`; Dependabot doesn't read that file yet.
 - `block2` is pinned to an exact release from PyPI: DMRG results depend on its version, so bump
   it deliberately.
-- DMRG runs `block2main` as a subprocess (`wavefunction/dmrg_subprocess.py`), not through the
-  `block2` Python API. Nothing imports `block2`/`pyblock2`, not the tests, docs or notebooks
+- `solve_dmrg` (`wavefunction/dmrg.py`) runs the backend that `DMRGConfig.backend` names and
+  returns a `DMRGResult`; the entropies are computed from it, the same way for every backend
+  (`wavefunction/entropies.py`).
+- The default backend runs `block2main` as a subprocess (`wavefunction/dmrg_subprocess.py`), not
+  through the `block2` Python API. Nothing imports `block2`/`pyblock2`, not the tests, docs or notebooks
   either; validate against PySCF (e.g. FCI) instead. Its working files go under `SCRATCH_DIR`
   (default `./tmp`, gitignored). Never add another GPL dependency.
+- The backend `exa` runs exa-dmrg (Apache-2.0) in the process (`wavefunction/dmrg_exa.py`). It is
+  optional: import it only when the backend runs. Its engine initializes MPI, also on one rank, and
+  needs an MPI library. The extras `exa`, `exa-cu12` and `exa-cu13` conflict, so `uv sync
+  --all-extras` fails: use `just build-all`. Its tests run in the CI test group `exa`.
 - Runtime environment variables (`OMP_NUM_THREADS`, `SCRATCH_DIR`, `MEM`, `PYSCF_MAX_MEMORY`,
   `AEGISS_ORB_BASE`) are read in `utils/env.py` and documented in `docs/installation.md`.
 - MolTagger (`utils/mol_tagger/`) needs the `viz` extra and goes through `qtpy`; never import a
@@ -188,7 +195,10 @@ differences when it conflicts:
   `just doctest`, `just example` and the link check. The API pages are written by hand, and the
   notebooks aren't executed, so the `nbstripout` hook keeps their outputs.
 - `.github/test-groups.json` tests macOS in the full tier, since `block2` has macOS wheels.
-- The SBOM and license check has two flavours, `core` and `viz`.
+- The SBOM and license check has the flavours `core`, `viz`, `exa`, `exa-cu12` and `exa-cu13`.
+- The workflows and the DevContainer run `just build-all` instead of `uv sync --all-extras`, which
+  fails because the extras of exa-dmrg conflict. For the same reason, the `ty` hook of `prek.toml`
+  runs `ty check` instead of `uv check`.
 - `deploy.yml` uploads to PyPI in the environment `pypi`, which the trusted publisher on PyPI
   names, not the template's `release`. Don't run the template's task `06-release-tools.sh`: it
   would create `release`.

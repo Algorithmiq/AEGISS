@@ -51,4 +51,4 @@ jobs:
 
       - name: Install package
         run: |
-          just build --all-extras
+          just build-all

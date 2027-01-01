@@ -45,7 +45,7 @@ mkShell {
   };
 
   # No `uv sync` here: entering the shell stays fast and works offline. Run
-  # `uv sync --all-extras` once, and again when the lock changes.
+  # `just build-all` once, and again when the lock changes.
   shellHook =
     # `python` puts its site-packages on PYTHONPATH, which would shadow the packages of the uv
     # environment, and which ty adds to its search paths.

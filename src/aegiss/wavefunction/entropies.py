@@ -87,13 +87,14 @@ class DMRGResult:
             Ground-state energy, with the core and the nuclear repulsion.
         rdm1 (np.ndarray):
             Spin-resolved 1-RDM of the active space, ``(2, ncas, ncas)``: alpha, beta.
-        double_occupancies (np.ndarray):
-            Probability that each orbital is doubly occupied, ``(ncas,)``.
+        double_occupancies (np.ndarray or None):
+            Probability that each orbital is doubly occupied, ``(ncas,)``. ``None`` if the
+            backend didn't compute them, for a run that asks for spin-resolved entropies.
     """
 
     energy: float
     rdm1: np.ndarray
-    double_occupancies: np.ndarray
+    double_occupancies: np.ndarray | None
 
     def entropies(self, *, spin_resolved: bool = False) -> np.ndarray:
         """Compute the single-orbital entropies of the active space.
@@ -105,7 +106,16 @@ class DMRGResult:
         Returns:
             entropies (np.ndarray): ``(ncas,)``, or ``(2, ncas)`` (alpha, beta) if
                 *spin_resolved* is ``True``.
+
+        Raises:
+            ValueError: If the spin-summed entropies need double occupancies that the
+                result doesn't have.
         """
         if spin_resolved:
             return spin_orbital_entropies(self.rdm1)
+        if self.double_occupancies is None:
+            raise ValueError(
+                "No double occupancies, which the spin-summed entropies need: run the "
+                "DMRG with DMRGConfig(spin_soe='summed')."
+            )
         return spatial_orbital_entropies(self.rdm1, self.double_occupancies)

@@ -47,7 +47,7 @@ dependency management.
 ```bash
 git clone https://github.com/Algorithmiq/AEGISS.git
 cd AEGISS
-just build --all-extras             # dev, test, docs, interactive groups + viz extra
+just build-all                      # dev, test, docs, interactive groups + the viz and exa extras
 source .venv/bin/activate
 prek install                        # install the git hooks, the commit message check included
 ```
