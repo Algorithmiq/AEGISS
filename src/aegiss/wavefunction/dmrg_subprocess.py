@@ -163,7 +163,9 @@ def run_dmrg_subprocess(
             ``'noreorder'`` (default) keeps the FCIDUMP order and enables
             ``full_fci_space``; ``'fiedler'`` reorders by the Fiedler vector and
             disables ``full_fci_space`` (that combination can converge to a
-            higher local minimum). Output ``1pdm``/``1npc`` are mapped back to
+            higher local minimum). ``'fiedler'`` can itself converge to an
+            excited state, and logs a warning: compare its energy with a
+            ``'noreorder'`` run. Output ``1pdm``/``1npc`` are mapped back to
             the input order either way, so per-orbital entropy indexing is
             unaffected.
 
@@ -199,6 +201,15 @@ def run_dmrg_subprocess(
         raise ValueError(
             f"Unrestricted (UHF) integrals require symm_type='SZ', got {symm_type!r}. "
             "block2 cannot read an IUHF=1 FCIDUMP in a spin-adapted (SU2) run."
+        )
+
+    if reorder == "fiedler":
+        # Seen for both symmetries and at bond dimensions that are exact: issue #205.
+        logger.warning(
+            "reorder='fiedler': block2 can converge to an excited state, whose energy "
+            "and orbital entropies are wrong for the ground state. Run reorder="
+            "'noreorder' too, and use the run with the lower energy. See "
+            "https://github.com/Algorithmiq/AEGISS/issues/205."
         )
 
     scratch = get_scratch_dir()

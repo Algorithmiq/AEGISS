@@ -49,7 +49,9 @@ class DMRGConfig:
         reorder ({'noreorder', 'fiedler'}, default 'noreorder'):
             Orbital ordering for block2main. ``'noreorder'`` keeps the FCIDUMP order
             and enables ``full_fci_space``; ``'fiedler'`` reorders by the Fiedler
-            vector and disables ``full_fci_space``.
+            vector and disables ``full_fci_space``. With ``'fiedler'``, block2 can
+            converge to an excited state: run ``'noreorder'`` too, and use the run with
+            the lower energy.
         spin_soe ({'auto', 'summed', 'resolved'}, default 'auto'):
             Whether single-orbital entropies (and the selection built on them) are
             spin-summed or spin-resolved. ``'summed'`` uses the 4-state spatial
