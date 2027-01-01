@@ -87,6 +87,38 @@ def _default_dmrg_schedule(
     return bond_dims, noises, thrds
 
 
+def _restricted_integrals(
+    mf: Any, ncas: int, nelecas: int | tuple[int, int]
+) -> tuple[np.ndarray, np.ndarray, float]:
+    """Return ``(h1e, g2e, ecore)`` of the CAS, with *g2e* as ``(ncas,) * 4``."""
+    mycas = mcscf.CASCI(mf, ncas, nelecas)
+    h1e, ecore = mycas.get_h1eff()
+    return h1e, ao2mo.restore(1, mycas.get_h2eff(), ncas), ecore
+
+
+def _unrestricted_integrals(
+    mf: Any, ncas: int, nelecas: tuple[int, int]
+) -> tuple[
+    tuple[np.ndarray, np.ndarray],
+    tuple[np.ndarray, np.ndarray, np.ndarray],
+    float,
+]:
+    """Return ``(h1e, g2e, ecore)`` of the unrestricted CAS.
+
+    *h1e* holds the alpha and beta blocks, *g2e* the aa, ab and bb ones in the packed
+    form that PySCF returns.
+    """
+    mycas = mcscf.UCASCI(mf, ncas, nelecas)
+    h1e, ecore = mycas.get_h1eff()
+    g2e = mycas.get_h2eff()
+
+    if not isinstance(h1e, tuple) or len(h1e) != 2:
+        raise TypeError("expected UHF h1e as a 2-tuple (alpha, beta)")
+    if not isinstance(g2e, tuple) or len(g2e) != 3:
+        raise TypeError("expected UHF g2e as a 3-tuple (aa, ab, bb)")
+    return h1e, g2e, ecore
+
+
 def _write_fcidump(
     path: Path,
     mf: Any,
@@ -94,9 +126,7 @@ def _write_fcidump(
     nelecas: int | tuple[int, int],
 ) -> None:
     """Write a PySCF FCIDUMP for the CAS active space to *path*."""
-    mycas = mcscf.CASCI(mf, ncas, nelecas)
-    h1e, ecore = mycas.get_h1eff()
-    g2e = ao2mo.restore(1, mycas.get_h2eff(), ncas)
+    h1e, g2e, ecore = _restricted_integrals(mf, ncas, nelecas)
     nalpha, nbeta = resolve_nelecas(nelecas)
     tools.fcidump.from_integrals(
         str(path), h1e, g2e, ncas, nelecas, ecore, orbsym=[1] * ncas, ms=nalpha - nbeta
@@ -123,14 +153,7 @@ def _write_uhf_fcidump(
 ) -> None:
     """Write a PySCF FCIDUMP for the Unrestricted CAS active space to *path*."""
     na, nb = nelecas
-    mycas = mcscf.UCASCI(mf, ncas, nelecas)
-    h1e, ecore = mycas.get_h1eff()
-    g2e = mycas.get_h2eff()
-
-    if not isinstance(h1e, tuple) or len(h1e) != 2:
-        raise TypeError("expected UHF h1e as a 2-tuple (alpha, beta)")
-    if not isinstance(g2e, tuple) or len(g2e) != 3:
-        raise TypeError("expected UHF g2e as a 3-tuple (aa, ab, bb)")
+    h1e, g2e, ecore = _unrestricted_integrals(mf, ncas, nelecas)
 
     mh1e_a = h1e[0].copy()
     mh1e_b = h1e[1].copy()

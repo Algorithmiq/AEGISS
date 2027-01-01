@@ -278,9 +278,9 @@ Two consequences of different alpha and beta spaces:
 Both AEGISS entropy reconstructions are exact *only* because the reduced density
 matrices are diagonal under particle-number symmetry:
 
-- `_compute_soe` builds the 4-state **spatial** $S_i$ from the 1-PDM + 1-NPC
-  diagonals;
-- `_compute_spin_soe` builds the 2-state **per-spin** $H(n_i^\sigma)$ from the
+- `spatial_orbital_entropies` builds the 4-state **spatial** $S_i$ from the 1-PDM
+  diagonal and the double occupancies;
+- `spin_orbital_entropies` builds the 2-state **per-spin** $H(n_i^\sigma)$ from the
   1-PDM diagonal.
 
 Both can be checked against the definition directly. For a system small enough for
@@ -304,7 +304,10 @@ import numpy as np
 from pyscf import ao2mo, fci, gto, scf
 from pyscf.fci import cistring
 
-from aegiss.wavefunction.dmrg_subprocess import _compute_soe, _compute_spin_soe
+from aegiss.wavefunction.entropies import (
+    spatial_orbital_entropies,
+    spin_orbital_entropies,
+)
 
 # Stretched H2/STO-3G: a closed-shell singlet with a broken-symmetry UHF
 # solution, reached by following the RHF->UHF instability.
@@ -328,10 +331,8 @@ e_fci, civec = solver.kernel(h1, eri, n, nelec, ecore=mol.energy_nuc())
 (dm1a, dm1b), (_, dm2ab, _) = solver.make_rdm12s(civec, n, nelec)
 pdm1 = np.array([dm1a, dm1b])                                     # (2, n, n)
 dbl = np.array([dm2ab[i, i, i, i] for i in range(n)])             # <n_ia n_ib> (double occ.)
-npc1 = np.zeros_like(pdm1)
-npc1[0] = np.diag(dm1a.diagonal() + dm1b.diagonal() + 2 * dbl)    # 1-NPC diagonal <N_i^2>
-s_spatial = _compute_soe(pdm1, npc1)                              # spin-summed path
-Ha, Hb = _compute_spin_soe(pdm1)                                  # spin-resolved path
+s_spatial = spatial_orbital_entropies(pdm1, dbl)                  # spin-summed path
+Ha, Hb = spin_orbital_entropies(pdm1)                             # spin-resolved path
 
 # --- Reference: the definition, straight from the CI coefficients ---
 def entropy(p):
@@ -354,9 +355,9 @@ assert np.allclose([Ha, Hb], h_ref, atol=1e-10)
 
 np.set_printoptions(precision=4, suppress=True, floatmode="fixed")
 print("spatial S(1)  reference     :", s_ref)
-print("              _compute_soe  :", s_spatial)
+print("              AEGISS        :", s_spatial)
 print("per-spin a/b  reference     :", h_ref[0], h_ref[1])
-print("        _compute_spin_soe   :", Ha, Hb)
+print("              AEGISS        :", Ha, Hb)
 print("subadditivity |Ha-Hb| <= S_spatial <= Ha+Hb:",
       np.abs(Ha - Hb), "<=", s_spatial, "<=", Ha + Hb)
 ```
@@ -365,9 +366,9 @@ Output:
 
 ```text
 spatial S(1)  reference     : [0.7439 0.7439]
-              _compute_soe  : [0.7439 0.7439]
+              AEGISS        : [0.7439 0.7439]
 per-spin a/b  reference     : [0.6930 0.6930] [0.6930 0.6930]
-        _compute_spin_soe   : [0.6930 0.6930] [0.6930 0.6930]
+              AEGISS        : [0.6930 0.6930] [0.6930 0.6930]
 subadditivity |Ha-Hb| <= S_spatial <= Ha+Hb: [0.0000 0.0000] <= [0.7439 0.7439] <= [1.3860 1.3860]
 ```
 

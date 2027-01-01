@@ -7,7 +7,7 @@ the weight of each molecular orbital on a user-chosen set of atomic orbitals.
 ```mermaid
 flowchart LR
     scf["initial_guess<br/>build_mol, run_scf"] --> loc["localization<br/>(optional)"]
-    loc --> dmrg["wavefunction<br/>run_dmrg_subprocess"]
+    loc --> dmrg["wavefunction<br/>solve_dmrg"]
     scf --> dmrg
     dmrg --> soe["active_space.entropy_screening<br/>entropy window"]
     scf --> proj["active_space.ao_projection<br/>AO weights"]
@@ -21,7 +21,7 @@ flowchart LR
 | --- | --- |
 | `aegiss.initial_guess` | molecule construction and SCF (RHF/UHF/RKS/UKS, solvent, relativistic) |
 | `aegiss.localization` | localized orbitals (Boys, Edmiston-Ruedenberg, Pipek-Mezey, IBO, IAO), natural and frozen natural orbitals, all behind the `localize` dispatcher |
-| `aegiss.wavefunction` | DMRG through `block2main` as a subprocess, and correlated wavefunctions (MP2, CISD, CCSD) |
+| `aegiss.wavefunction` | DMRG behind `solve_dmrg` (`block2main` as a subprocess), the orbital entropies, and correlated wavefunctions (MP2, CISD, CCSD) |
 | `aegiss.active_space` | entropy screening, AO projection, and `select_aegiss`, which combines them |
 | `aegiss.config_dataclasses` | the `DMRGConfig`, `EntropyConfig`, `ProjectionConfig` and `OutputConfig` inputs, validated on construction |
 | `aegiss.utils` | I/O, plotting, environment variables, logging, orbital-index display, MolTagger |
@@ -36,8 +36,11 @@ flowchart LR
   channels are never reconciled into one spatial index set (see
   [UHF References](uhf.md)).
 - **DMRG runs out of process.** `wavefunction/dmrg_subprocess.py` writes an FCIDUMP and
-  a `block2main` input under `SCRATCH_DIR` and parses the entropies back, so the
+  a `block2main` input under `SCRATCH_DIR` and reads the density matrices back, so the
   `block2` Python API is never imported.
+- **The solver ends at `DMRGResult`.** `solve_dmrg` returns the energy, the spin-resolved
+  1-RDM and the double occupancies in the input orbital order, and nothing about how the
+  solver ran. The entropies are computed from it in `wavefunction/entropies.py`.
 - **Configuration is data.** New options go into the matching dataclass, with
   validation in its `__post_init__`, rather than into new keyword arguments of
   `select_aegiss`.

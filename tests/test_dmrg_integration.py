@@ -20,7 +20,9 @@ aufbau ``hf_occ`` warmup + ``full_fci_space`` now written by ``_write_input``
 must recover the exact CASCI ground state on cases that previously got stuck
 ~0.04-0.14 Ha too high.
 
-Each case runs a real UHF + stability search + DMRG, in about a second. These are
+``test_energy_and_entropies_are_pinned`` compares a whole run with stored numbers.
+
+Each trap case runs a real UHF + stability search + DMRG, in about a second. These are
 the only tests that spawn a real ``block2main`` subprocess: the rest of the suite
 mocks it. Skipped automatically when pyscf/block2main are unavailable.
 """
@@ -31,13 +33,15 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 pytest.importorskip("pyscf")
 
 from pyscf import gto, mcscf, scf
 
-from aegiss.wavefunction.dmrg_subprocess import run_dmrg_subprocess
+from aegiss.config_dataclasses import DMRGConfig
+from aegiss.wavefunction import run_dmrg_subprocess, solve_dmrg
 
 
 def _has_block2main() -> bool:
@@ -97,4 +101,52 @@ def test_uhf_dmrg_recovers_exact_casci_on_trap(
     assert energy == pytest.approx(e_exact, abs=1e-5), (
         f"{label}/{reorder}: DMRG {energy:.8f} != exact CASCI {e_exact:.8f} "
         f"(diff {energy - e_exact:+.2e}) — init trap regression"
+    )
+
+
+_WATER = "O 0 0 0; H 0 0.757 0.587; H 0 -0.757 0.587"
+# (symm_type, charge, nelecas) -> energy, spin-summed and spin-resolved entropies, from
+# the code before the entropies were separated from the block2 run
+_PINNED = {
+    ("SZ", 0, (3, 3)): (
+        -74.99689390,
+        [0.0930160, 0.0779399, 0.0075459, 0.0808021, 0.0950754],
+        [[0.0617594, 0.0461200, 0.0075459, 0.0486257, 0.0636568]] * 2,
+    ),
+    ("SU2", 0, (3, 3)): (
+        -74.99689390,
+        [0.0930160, 0.0779401, 0.0075459, 0.0808022, 0.0950754],
+        [[0.0617594, 0.0461201, 0.0075459, 0.0486258, 0.0636569]] * 2,
+    ),
+    ("SZ", 1, (3, 2)): (
+        -74.67898036,
+        [0.0702159, 0.0306791, 0.0323257, 0.0441446, 0.0696777],
+        [
+            [0.0463862, 0.0061573, 0.0261694, 0.0268633, 0.0493797],
+            [0.0508988, 0.0245219, 0.0061573, 0.0251344, 0.0467961],
+        ],
+    ),
+}
+
+
+@pytest.mark.parametrize("case", _PINNED, ids=["rhf-sz", "rhf-su2", "uhf-sz"])
+def test_energy_and_entropies_are_pinned(
+    case: tuple[str, int, tuple[int, int]], monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setenv("SCRATCH_DIR", str(tmp_path))
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")
+    symm_type, charge, nelecas = case
+    energy, summed, resolved = _PINNED[case]
+    mol = gto.M(atom=_WATER, basis="sto-3g", charge=charge, spin=charge, verbose=0)
+    mf = (scf.UHF if charge else scf.RHF)(mol).run(conv_tol=1e-12)
+
+    result = solve_dmrg(
+        mf,
+        DMRGConfig(ncas=5, nelecas=nelecas, max_bond_dim=100, symm_type=symm_type),
+    )
+
+    assert result.energy == pytest.approx(energy, abs=1e-7)
+    np.testing.assert_allclose(result.entropies(), summed, atol=1e-5)
+    np.testing.assert_allclose(
+        result.entropies(spin_resolved=True), resolved, atol=1e-5
     )
