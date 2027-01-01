@@ -98,7 +98,7 @@ hooks = [
 [[repos]]
 repo = "https://github.com/astral-sh/ty-pre-commit"
 # ty version: the same as in pyproject.toml.
-rev = "v1.0.0"
+rev = "v1.5.0"
 # The hook runs `uv check`, which syncs the environment first: a rebuild of the extension in a
 # commit hook, or a new .venv from another Python. --no-sync checks the environment as it is,
 # like `just typecheck`: run `just build` after changing the dependencies.
