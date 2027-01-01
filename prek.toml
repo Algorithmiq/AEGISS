@@ -88,7 +88,7 @@ hooks = [{ id = "nbstripout", files = "^docs/", args = ["--keep-output", "--keep
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.17.6"
+rev = "v0.17.8"
 hooks = [
     # only the tutorial notebooks are exempt: docs/scripts/ is linted like any source
     { id = "ruff-check", exclude = "^docs/tutorials/", args = ["--fix"] },
