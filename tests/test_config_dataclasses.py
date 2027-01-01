@@ -346,6 +346,7 @@ class TestOutputConfig:
         assert cfg.saving_prefix == "aegiss_selection"
         assert cfg.save_orb is True
         assert cfg.save_plots is False
+        assert cfg.save_entropies is False
 
     def test_empty_saving_folder_raises(self) -> None:
         with pytest.raises(ValueError, match="saving_folder"):

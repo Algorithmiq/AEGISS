@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 import numpy as np
 
@@ -352,6 +352,24 @@ def _plot_active(
     )
 
 
+def _save_entropies(output_config: OutputConfig, soe1: np.ndarray) -> None:
+    """Write the single-orbital entropies to the output folder when enabled.
+
+    Args:
+        output_config (OutputConfig): Output settings (gates on ``save_entropies``).
+        soe1 (np.ndarray): Single-orbital entropies.
+    """
+    if not output_config.save_entropies:
+        return
+    path = (
+        Path(output_config.saving_folder)
+        / f"{output_config.saving_prefix}_entropies.npy"
+    )
+    np.save(path, soe1)
+    logger.info("Single-orbital entropies saved to %s", path)
+
+
+@overload
 def select_aegiss(
     mol: Any,
     mf: Any,
@@ -359,7 +377,38 @@ def select_aegiss(
     entropy_config: EntropyConfig,
     projection_config: ProjectionConfig,
     output_config: OutputConfig,
-) -> np.ndarray | dict[str, np.ndarray]:
+    *,
+    return_entropies: Literal[False] = False,
+) -> np.ndarray | dict[str, np.ndarray]: ...
+
+
+@overload
+def select_aegiss(
+    mol: Any,
+    mf: Any,
+    dmrg_config: DMRGConfig,
+    entropy_config: EntropyConfig,
+    projection_config: ProjectionConfig,
+    output_config: OutputConfig,
+    *,
+    return_entropies: Literal[True],
+) -> tuple[np.ndarray | dict[str, np.ndarray], np.ndarray]: ...
+
+
+def select_aegiss(
+    mol: Any,
+    mf: Any,
+    dmrg_config: DMRGConfig,
+    entropy_config: EntropyConfig,
+    projection_config: ProjectionConfig,
+    output_config: OutputConfig,
+    *,
+    return_entropies: bool = False,
+) -> (
+    np.ndarray
+    | dict[str, np.ndarray]
+    | tuple[np.ndarray | dict[str, np.ndarray], np.ndarray]
+):
     """Run the full AEGISS active space selection pipeline.
 
     Runs DMRG on the specified CAS, then filters the resulting orbitals
@@ -383,6 +432,9 @@ def select_aegiss(
         entropy_config (EntropyConfig): Configuration for the entropy-based screening step.
         projection_config (ProjectionConfig): Configuration for the AO projection-based screening step.
         output_config (OutputConfig): Configuration for output options (file saving, plots).
+        return_entropies (bool, default False): If ``True``, also return the
+            single-orbital entropies of the DMRG window, to try other thresholds
+            without a new DMRG run.
 
     Returns:
         active_indices (np.ndarray of int, or dict[str, np.ndarray]): Sorted
@@ -391,6 +443,13 @@ def select_aegiss(
             mapping (kept separate, not reconciled) for an unrestricted one.
             When no orbital passes the entropy screening, an empty flat
             ``np.ndarray`` is returned, also for an unrestricted reference.
+        entropies (np.ndarray, only if *return_entropies* is ``True``):
+            Single-orbital entropies of all the orbitals of the DMRG window, from
+            the lowest occupied to the highest virtual one, also when none passes
+            the screening. Shape ``(ncas,)``, the input of
+            :func:`~aegiss.active_space.entropy_screening.select_by_entropy`, or
+            ``(2, ncas)`` (alpha, beta) for spin-resolved entropies, the input of
+            :func:`~aegiss.active_space.entropy_screening.select_by_spin_entropy`.
 
     Raises:
         ValueError: If an entry of ``projection_config.ao_labels`` matches no AO
@@ -400,11 +459,15 @@ def select_aegiss(
     active_orbs, virt_orbs = get_subspaces_from_cas(
         mf, ncas=dmrg_config.ncas, nelecas=dmrg_config.nelecas
     )
-    if output_config.save_orb or output_config.save_plots:
+    if (
+        output_config.save_orb
+        or output_config.save_plots
+        or output_config.save_entropies
+    ):
         # Before the DMRG, so that an unusable folder does not cost a long run.
         Path(output_config.saving_folder).mkdir(parents=True, exist_ok=True)
     spin_resolved = dmrg_config.spin_resolved()
-    _energy, soe1 = run_dmrg_subprocess(
+    _energy, dmrg_soe1 = run_dmrg_subprocess(
         mf,
         ncas=dmrg_config.ncas,
         nelecas=dmrg_config.nelecas,
@@ -415,6 +478,10 @@ def select_aegiss(
         reorder=dmrg_config.reorder,
         spin_resolved=spin_resolved,
     )
+    # None only with get_qmi=False
+    soe1 = cast("np.ndarray", dmrg_soe1)
+    # Before any other step, so that a later failure does not cost the DMRG run.
+    _save_entropies(output_config, soe1)
     _maybe_plot_soe(output_config, active_orbs, virt_orbs, soe1)
 
     screened = _screen_by_entropy(
@@ -429,7 +496,8 @@ def select_aegiss(
             "No orbitals passed the entropy screening step. Consider adjusting the "
             "EntropyConfig.fraction or using 'global' ranking for a more inclusive selection."
         )
-        return np.array([], dtype=int)
+        no_orbitals = np.array([], dtype=int)
+        return (no_orbitals, soe1) if return_entropies else no_orbitals
 
     if output_config.save_orb:
         _save_entropy_orbitals(mol, mf, screened, output_config)
@@ -451,4 +519,4 @@ def select_aegiss(
     if output_config.save_plots:
         _plot_active(mol, mf, active_indices, projection_config, output_config)
 
-    return active_indices
+    return (active_indices, soe1) if return_entropies else active_indices
