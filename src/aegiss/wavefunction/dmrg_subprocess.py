@@ -120,6 +120,7 @@ def solve_block2(
             f"Unsupported reorder: {reorder!r}. Expected one of {list(_VALID_REORDER)}."
         )
 
+    nalpha, nbeta = resolve_nelecas(nelecas)
     if unrestricted is None:
         unrestricted = isinstance(mf, scf.uhf.UHF)
     if unrestricted and symm_type != "SZ":
@@ -128,12 +129,23 @@ def solve_block2(
             "block2 cannot read an IUHF=1 FCIDUMP in a spin-adapted (SU2) run."
         )
 
+    if symm_type == "SU2" and nalpha != nbeta:
+        # block2main writes the 1-RDM of a spin-adapted run as the average over the
+        # multiplet: the M_S = S one can't be recovered from it.
+        logger.warning(
+            "symm_type='SU2' with an open shell (nalpha=%d, nbeta=%d): the density "
+            "matrices and the orbital entropies are averaged over the spin multiplet, "
+            "and differ from those of the high-spin state. Use symm_type='SZ' for the "
+            "high-spin ones.",
+            nalpha,
+            nbeta,
+        )
+
     scratch = get_scratch_dir()
     n_threads = omp_num_threads()
     stack_mem_gb = mem() / (1024**3)
 
     bond_dims, noises, thrds = _default_dmrg_schedule(max_bond_dim)
-    nalpha, nbeta = resolve_nelecas(nelecas)
     n_sweeps = len(bond_dims)
     twosite_to_onesite = max(n_sweeps - 2, 0)
 
@@ -240,7 +252,9 @@ def run_dmrg_subprocess(
             be a positive multiple of 4).
         symm_type ({'SU2', 'SZ'}): Spin symmetry: ``'SZ'`` adds the
             ``nonspinadapted`` keyword so block2main runs without spin
-            adaptation; ``'SU2'`` omits it.
+            adaptation; ``'SU2'`` omits it. For an open shell, ``'SU2'`` gives
+            entropies averaged over the spin multiplet, not those of the
+            ``M_S = S`` state, and logs a warning.
         verbosity (int): If non-zero, block2main stdout/stderr are forwarded to
             the terminal.
         unrestricted (bool or None): Whether to emit an unrestricted (UHF,

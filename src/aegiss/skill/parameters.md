@@ -28,7 +28,7 @@ another: thresholds are not transferable.
 | Margin to the edge | Keep at least 3 orbitals between the outermost orbital above τ_E and each edge of the window. | A crowded edge means correlated orbitals may lie outside the window. |
 | Margin smaller than 3 | Widen the window by about 5 orbitals on the crowded side and rerun the DMRG. | The entropy ranking is only meaningful for orbitals well inside the window. |
 | Closed-shell RHF | `symm_type="SU2"`. | Cheaper at equal accuracy. |
-| UHF, spin-resolved entropies, or any open-shell case with per-spin data | `symm_type="SZ"` (the library default). | UHF and spin-resolved entropies require it. |
+| UHF, spin-resolved entropies, or any open shell | `symm_type="SZ"` (the library default). | UHF and spin-resolved entropies require it. For an open shell, `"SU2"` averages the entropies over the spin multiplet, which raises those of the singly occupied orbitals. |
 | Large window, or poor convergence at a given bond dimension | Use `reorder="fiedler"`. | Authors' guideline: reordering shortens the interaction range along the DMRG chain, which helps large windows converge. |
 
 ## Bond dimension

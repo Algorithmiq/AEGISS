@@ -72,13 +72,14 @@ def mocked_run_dmrg_subprocess():
         patch(
             "aegiss.wavefunction.dmrg_subprocess.resolve_nelecas",
             return_value=(1, 1),
-        ),
+        ) as mock_resolve,
     ):
         yield {
             "mock_subproc": mock_subproc,
             "mock_read": mock_read,
             "MockCASCI": MockCASCI,
             "casci": mock_casci,
+            "resolve_nelecas": mock_resolve,
         }
 
 
@@ -202,6 +203,25 @@ class TestRunDmrgSubprocessUnrestrictedDispatch:
             run_dmrg_subprocess(
                 mf=None, ncas=_NCAS, nelecas=2, symm_type="SU2", unrestricted=True
             )
+
+
+class TestRunDmrgSubprocessOpenShell:
+    """Spin-adapted entropies of an open shell are averaged over the multiplet."""
+
+    @pytest.mark.parametrize(
+        ("symm_type", "nelecas", "warns"),
+        [
+            ("SU2", (2, 0), True),
+            ("SU2", (1, 1), False),
+            ("SZ", (2, 0), False),
+        ],
+    )
+    def test_warning(
+        self, mocked_run_dmrg_subprocess, caplog, symm_type, nelecas, warns
+    ) -> None:
+        mocked_run_dmrg_subprocess["resolve_nelecas"].return_value = nelecas
+        run_dmrg_subprocess(mf=None, ncas=_NCAS, nelecas=nelecas, symm_type=symm_type)
+        assert ("averaged over the spin multiplet" in caplog.text) is warns
 
 
 @pytest.mark.usefixtures("mocked_run_dmrg_subprocess")
